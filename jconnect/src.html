@@ -7,6 +7,14 @@
 <meta property="og:title" content="J-Connect Studio · 대형 에이전시급 팀, 스튜디오 가격">
 <meta property="og:description" content="웹·모바일·워치를 하나의 백엔드로 연결합니다. 상담한 팀이 직접 만들고 운영까지 맡습니다.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://www.j-connect.kr/">
+<meta property="og:site_name" content="J-Connect">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://www.j-connect.kr/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://www.j-connect.kr/">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#000000">
 <title>J-Connect Studio · 대형 에이전시급 팀, 스튜디오 가격</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -351,6 +359,14 @@ svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .form .agree input{margin-top:3px}
 .form button{grid-column:1/-1;background:var(--ink);color:#fff;font-weight:700;font-size:16px;padding:16px;border-radius:999px}
 .form button:hover{background:var(--blue)}
+.form button:disabled{opacity:.6;cursor:not-allowed}
+.form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form{position:relative}
+.form .st{grid-column:1/-1;margin:0;font-size:14px;text-align:center;border-radius:4px;padding:0}
+.form .st.ok{background:#eef0ff;color:#1a1f9e;padding:12px}
+.form .st.err{background:#fdecec;color:#c0392b;padding:12px}
+.mailalt{margin-top:14px;font-size:14px;opacity:.8}
+.mailalt a{text-decoration:underline}
 footer{position:relative;z-index:2;background:var(--paper);padding:0 0 30px}
 footer .big{margin-left:var(--gut);font-weight:800;font-size:clamp(80px,14vw,230px);letter-spacing:-.07em;line-height:.8;white-space:nowrap}
 footer .big i{font-style:normal;font-weight:300;color:var(--blue)}
@@ -625,13 +641,15 @@ const CH=[
  {id:'contact',name:'Contact',theme:'dark',shot:'contact',bg:'radial-gradient(ellipse 80% 70% at 68% 45%,#5a63ff 0%,#2f3bff 45%,#1a1f9e 100%)',sub:'기획이 정리되지 않았어도, 예산이 크지 않아도 괜찮습니다. 24시간 안에 실무 리드가 직접 답합니다.',html:`
   <div class="blk">
    <h3 class="sub-h reveal">${cap('무료 상담 신청')}</h3>
-   <form class="form reveal" onsubmit="event.preventDefault();this.querySelector('button').textContent='신청이 접수되었습니다 ✓'">
-    <label>성함 *<input required></label><label>연락처 *<input required inputmode="tel"></label>
-    <label class="full">프로젝트 내용 *<textarea required placeholder="예) 웹 관리자 + 직원용 모바일, 워치 알림까지 필요합니다"></textarea></label>
-    <label class="full">Website<input placeholder="https://"></label>
-    <label class="full agree"><input type="checkbox" required>개인정보(성함, 연락처, 문의 내용) 수집·이용에 동의합니다. 상담 회신 목적이며 목적 달성 시까지 보관합니다.</label>
-    <button>상담 신청하기</button>
+   <form class="form reveal" id="inquiry-form" method="POST" novalidate>
+    <label>성함 *<input name="name" required autocomplete="name" placeholder="홍길동"></label><label>연락처 *<input name="contact" required autocomplete="email" placeholder="이메일 또는 전화번호"></label>
+    <label class="full">프로젝트 내용 *<textarea name="message" required placeholder="예) 웹 관리자 + 직원용 모바일, 워치 알림까지 필요합니다"></textarea></label>
+    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="full agree"><input name="privacyConsent" type="checkbox" required>개인정보(성함, 연락처, 문의 내용) 수집·이용에 동의합니다. 상담 회신 목적이며 목적 달성 시까지 보관합니다.</label>
+    <button type="submit" id="inquiry-submit">상담 신청하기</button>
+    <p class="st" id="inquiry-status" role="status" aria-live="polite"></p>
    </form>
+   <p class="mailalt">이메일이 편하시면 <a href="mailto:blackpearl1210@gmail.com">blackpearl1210@gmail.com</a></p>
   </div>
   <h3 class="sub-h reveal">${cap('자주 묻는 질문')}</h3>
   <div class="table reveal">
@@ -851,6 +869,28 @@ requestAnimationFrame(frame);
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 /*GL*/
+</script>
+<script>
+/* 상담 접수: 기존 백엔드 jc-ops/inquiry (nginx가 /api/inquiry 를 프록시) */
+(function(){
+  var ENDPOINT='/api/inquiry';
+  document.addEventListener('submit',async function(e){
+    var form=e.target; if(!form||form.id!=='inquiry-form')return;
+    e.preventDefault();
+    var btn=form.querySelector('#inquiry-submit'), st=form.querySelector('#inquiry-status');
+    function show(ok,t){st.textContent=t;st.className='st '+(ok?'ok':'err');}
+    if(!form.checkValidity()){form.reportValidity();return;}
+    btn.disabled=true; btn.textContent='접수 중…';
+    try{
+      var res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:form.name.value,contact:form.contact.value,message:form.message.value,website:form.website.value})});
+      var data=await res.json().catch(function(){return {};});
+      if(res.ok&&data.ok){show(true,'접수되었습니다. 24시간 안에 회신드리겠습니다. 감사합니다!');form.reset();}
+      else show(false,data.error||'접수 처리 중 오류가 발생했습니다. 아래 이메일로 문의해주세요.');
+    }catch(err){show(false,'네트워크 오류가 발생했습니다. 아래 이메일로 문의해주세요.');}
+    finally{btn.disabled=false;btn.textContent='상담 신청하기';}
+  });
+})();
 </script>
 </body>
 </html>
