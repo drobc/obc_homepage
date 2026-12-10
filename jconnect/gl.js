@@ -468,8 +468,8 @@ def('web', g => {
 def('mobile', g => {
   const s = screen(560, 1200, drawPhone), ph = makePhone(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(ph, w, th);
-  const KP = arc([1.75, -.1, .6, -.22, .5, -.38, 1.6], { from: [4.6, .3, -1.5, .05, -1.1, .15, .9], curve: [.35, .5], exit: [-1.3, .2, -1.5, 0, .5, 0, .95] });
-  const KW = arc([3.25, 1.0, 1.6, -.25, -.6, .3, 1.6], { delay: .08, from: [-.6, 3.4, -1.0, -.6, .3, -.2, .7], curve: [.6, .15], exit: [.4, 1.7, -1, -.2, .2, 0, .9] });
+  const KP = arc([1.3, .15, 0, -.16, -.46, .14, 1.75], { from: [4.2, .6, -1.5, -.05, -1.0, .2, .9], curve: [.35, .5], exit: [-1.3, .4, -1.5, -.1, .4, 0, .95] });
+  const KW = arc([.1, -1.05, 1.6, -.22, .55, -.16, 1.6], { delay: .08, from: [-1.4, -3.2, 1.0, -.45, .9, -.2, .7], curve: [.6, .15], exit: [.6, -1.9, 1, -.2, -.2, 0, .9] });
   let done = new Set([0, 1, 2]), tap = null, toastTxt = '', lastTap = -1, lastCyc = -1;
   return {
     update(p, t) {
@@ -768,7 +768,7 @@ const covers = [...document.querySelectorAll('.cover.c3d')];
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-const SHIFT = { web: 1.9, connected: 1.7, work: .5, housekeeper: .3, operations: .3 };
+const SHIFT = { web: .35, connected: .2, work: .2, housekeeper: .1, operations: .1 };
 let cur = null, ps = 0, es = 0, lastNow = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - lastNow) / 1000); lastNow = now;
@@ -788,7 +788,7 @@ function loop(now) {
   const sc = SC[name];
   if (sc) {
     const mob = innerWidth / innerHeight < .9, rise = (1 - ease(clamp(es))) * -2.6;
-    sc.g.position.set(mob ? -1.12 : SHIFT[name] ?? .6, (mob ? 1.0 : 0) + rise, 0); sc.g.scale.setScalar(mob ? .62 : 1);
+    sc.g.position.set(mob ? -1.12 : SHIFT[name] ?? .15, (mob ? 1.0 : 0) + rise, 0); sc.g.scale.setScalar(mob ? .62 : 1);
     sc.update(clamp(ps), t);
   }
   const kp = 1 - Math.exp(-dt / .6); root.rotation.y += ((mx * .14) - root.rotation.y) * kp; root.rotation.x += ((my * .07) - root.rotation.x) * kp;
