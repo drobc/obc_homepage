@@ -210,6 +210,16 @@ body.ready #lines{opacity:0}
 .watch::before{bottom:92%}.watch::after{top:92%}
 .watch .scr{width:100%;height:100%;border-radius:44px;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;font-size:11px}
 .watch button{background:var(--lime);color:#000;font-weight:800;font-size:12px;padding:7px 16px;border-radius:999px}
+/* 3D stills (rendered from the same models as the scroll scenes; CSS mock is the fallback) */
+.still{display:none;pointer-events:none;user-select:none}
+.watch.ready{width:min(360px,78vw);height:auto;aspect-ratio:720/820;padding:0;background:none;box-shadow:none;border-radius:0;animation:float 7s ease-in-out infinite}
+.watch.ready::before,.watch.ready::after,.watch.ready .scr{display:none}
+.watch.ready .still{display:block;width:100%;height:100%;filter:drop-shadow(0 34px 40px rgba(0,0,0,.45))}
+.phone.ready{position:relative;width:250px;height:502px;padding:0;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+.phone.ready .scr{position:absolute;left:50%;top:50%;width:217px;height:470px;margin:-235px 0 0 -108.5px;border-radius:29px}
+.phone.ready .still{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:2}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-.6deg)}}
+@media (prefers-reduced-motion:reduce){.watch.ready{animation:none}}
 .chat{width:340px;max-width:100%;background:#bacee0;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:12px;box-shadow:0 30px 70px rgba(0,0,0,.3);color:#111}
 .chat .b{max-width:80%;padding:9px 11px;border-radius:14px;background:#fff;line-height:1.4}
 .chat .b.me{align-self:flex-end;background:#fee500}
@@ -461,11 +471,11 @@ const dashMock=`<div class="win"><div class="bar"><span class="lg">j<b>●</b> H
  <div class="kpis"><div class="kpi"><small>오늘 방문</small><div>12</div></div><div class="kpi"><small>완료</small><div>5</div></div><div class="kpi"><small>미배정</small><div style="color:#ff6a3d">1</div></div></div>
  <div class="bars">${[90,90,90,90,90,40,55,35,60,45,30,50].map((h,i)=>`<i class="${i<5?'on':''}" style="height:${h}%"></i>`).join('')}</div></div></div></div>`;
 const visits=[['서초동 박OO','09:00',1],['역삼동 이OO','10:30',1],['대치동 최OO','12:00',1],['논현동 정OO','14:00',0],['삼성동 한OO','15:30',0],['도곡동 윤OO','17:00',0]];
-const phoneMock=(title='오늘 방문 5/12',body)=>`<div class="phone"><div class="scr"><div style="color:#888;font-size:10px">현장 직원 앱 · 김매니저</div><h6>${title}</h6><div class="prog"><i style="width:42%"></i></div>
+const phoneMock=(title='오늘 방문 5/12',body)=>`<div class="phone" data-still><div class="scr"><div style="color:#888;font-size:10px">현장 직원 앱 · 김매니저</div><h6>${title}</h6><div class="prog"><i style="width:42%"></i></div>
  ${body ?? visits.map(([n,t,d])=>`<div class="vis ${d?'d':''}"><div class="ck">✓</div><div class="n">${n}</div><div class="t">${t}</div></div>`).join('')}</div></div>`;
 const flowMock=`<div class="flow"><div class="fi"><i>🧾</i>주문</div><b>→</b><div class="fi"><i>📦</i>구독</div><b>→</b><div class="fi"><i>🚚</i>배송</div></div>`;
 const leadBody=`<div style="display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:10px">${[30,55,45,80,65,92,70].map((h,i)=>`<i style="flex:1;height:${h}%;border-radius:4px;background:${i===5?'#2F3BFF':'#e3e2ff'}"></i>`).join('')}</div><div class="vis"><div class="n">이번 주 신규 리드</div><div class="t" style="color:#111;font-weight:800">+128</div></div><div class="vis"><div class="n">상담 전환</div><div class="t" style="color:#111;font-weight:800">31%</div></div>`;
-const watchMock=`<div class="watch"><div class="scr"><div style="color:#999;font-size:10px">10:09</div><svg viewBox="0 0 36 36" style="width:66px;height:66px;transform:rotate(-90deg)"><circle cx="18" cy="18" r="15" fill="none" stroke="#333" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#D4FF3A" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="55"/></svg><div>다음 · 14:00<br>논현동 정OO님</div><button type="button">체크인</button></div></div>`;
+const watchMock=`<div class="watch" data-still><div class="scr"><div style="color:#999;font-size:10px">10:09</div><svg viewBox="0 0 36 36" style="width:66px;height:66px;transform:rotate(-90deg)"><circle cx="18" cy="18" r="15" fill="none" stroke="#333" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#D4FF3A" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="55"/></svg><div>다음 · 14:00<br>논현동 정OO님</div><button type="button">체크인</button></div></div>`;
 const chatMock=`<div class="chat"><div class="who">고객</div><div class="b">예약 알림을 직원분들이 워치로 받을 수 있을까요?</div><div class="who" style="align-self:flex-end">J-Connect 개발자</div><div class="b me">가능합니다. 다만 워치에는 ‘지금 할 일’만 보내는 게 좋아요. 체크인 버튼 하나로 시작해보죠.</div><div class="b me">이번 주 금요일까지 시안 공유드릴게요.</div></div>`;
 const sheetMock=(t='Housekeeper 연동 앱',rows=[['관리자 웹 (예약·배정)','4주'],['직원 앱 (PWA)','3주'],['워치 알림·체크인','2주'],['모니터링·안정화','포함']],tot='9주')=>`<div class="sheet"><div style="font-size:10px;color:#888">제안서 · 1 page</div><h6>${t}</h6>${rows.map(([a,b])=>`<div class="ln"><span>${a}</span><b>${b}</b></div>`).join('')}${tot?`<div class="tot"><span>총 일정</span><span>${tot}</span></div>`:''}</div>`;
 const slackRows=[['ok','● UP','api.service · 200 · 84ms'],['ok','● OK','ssl · admin.example · D-62'],['warn','▲ WARN','tcp:5432 · 재시도 2/3'],['ok','● RECOVERED','tcp:5432 · 41s'],['ok','● OK','cpu · web-01 · 41%']];

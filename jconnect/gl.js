@@ -793,3 +793,38 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+/* ---------------- stills: feature-card devices rendered from the same 3D models ----------------
+   · watch: a full three-quarter render (worn band) with its screen drawn in
+   · phone: a frontal orthographic render of the real phone with the screen cut out, so each card's
+     HTML screen shows through the 3D frame. CSS mock stays as fallback if WebGL is unavailable. */
+(async function stills() {
+  const ws = [...document.querySelectorAll('.watch[data-still]')], ps = [...document.querySelectorAll('.phone[data-still]')];
+  if (!ws.length && !ps.length) return;
+  try { await document.fonts.ready; } catch (e) { }
+  let R;
+  try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return; }
+  R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
+  const S = new THREE.Scene(), pm = new THREE.PMREMGenerator(R); S.environment = studioEnv(pm);
+  S.add(key.clone(), rim.clone(), fill.clone(), new THREE.AmbientLight(0xffffff, .22));
+  const shot = (w, h) => { R.setSize(w, h, false); return R.domElement.toDataURL('image/png'); };
+  if (ws.length) {
+    const sc = screen(300, 368, drawWatch); sc.redraw({ wake: 1, note: true, noteA: '다음 · 14:00', noteB: '논현동 정OO님', ring: .42 });
+    const w = makeWatch(sc); w.rotation.set(.3, -.78, .08); S.add(w);
+    const cam = new THREE.PerspectiveCamera(16, 720 / 820, .1, 50); cam.position.set(.06, .02, 4.2);
+    R.render(S, cam); const url = shot(720, 820); R.render(S, cam); const url2 = R.domElement.toDataURL('image/png');
+    ws.forEach(el => { const img = new Image(); img.alt = '워치 체크인 화면'; img.className = 'still'; img.src = url2 || url; img.onload = () => el.classList.add('ready'); el.appendChild(img); });
+    S.remove(w);
+  }
+  if (ps.length) {
+    const ph = makePhone(screen(8, 8, () => { }));
+    const hole = new THREE.MeshBasicMaterial({ colorWrite: false });
+    ph.traverse(o => { if (o.isMesh && o.material === M.cover) o.visible = false; });
+    ph.userData.scr.material = hole; ph.userData.scr.position.z += .004; ph.userData.scr.renderOrder = -1;
+    S.add(ph);
+    const FW = .86, FH = FW * 502 / 250, cam = new THREE.OrthographicCamera(-FW / 2, FW / 2, FH / 2, -FH / 2, .1, 20); cam.position.set(0, 0, 5);
+    R.setSize(500, 1004, false); R.render(S, cam); const url = R.domElement.toDataURL('image/png');
+    ps.forEach(el => { const img = new Image(); img.alt = ''; img.className = 'still'; img.src = url; img.onload = () => el.classList.add('ready'); el.appendChild(img); });
+  }
+  R.dispose(); R.forceContextLoss();
+})();
