@@ -105,6 +105,8 @@ body.ready #lines{opacity:0}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0}
 .cover.c3d .ttl{text-shadow:0 10px 60px rgba(0,0,0,.25)}
 .cover.c3d .sub{max-width:min(520px,36vw);top:42vh}
+.cover.c3d .sub{text-shadow:0 2px 28px rgba(0,0,0,.6),0 0 3px rgba(0,0,0,.35)}
+.cover.c3d.light .sub{text-shadow:0 0 28px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.6)}
 @media (max-width:1000px){.cover.c3d .sub{max-width:none;top:auto}}
 .cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),transparent 40%,rgba(0,0,0,.35))}
 .cover.light .shade{background:linear-gradient(180deg,transparent,rgba(0,0,0,.04))}
@@ -1332,7 +1334,7 @@ def('web', g => {
   const desk = makeDesktop(dash), lap = makeLaptop(cms), th = makeThread(), pk = packet(g); g.add(desk, lap, th);
   const word = '사전등록 오픈';
   const KD = arc([3.35, 1.3, -6.5, .14, -.42, .04, .95], { delay: .06, from: [.3, 3.4, -3.5, -.35, .25, 0, .7], curve: [.3, .5], exit: [.2, 1.5, -2, -.15, .1, 0, .95] });
-  const KL = arc([1.45, -.75, .9, .7, .6, -.14, .95], { from: [-.4, -3.2, 1.0, .9, -.25, 0, .8], curve: [.5, .25], exit: [-.6, -1.7, 1, .4, -.1, 0, .95] });
+  const KL = arc([1.45, -.75, .9, .7, .6, -.14, .95], { from: [-.4, -3.2, 1.0, .3, -.25, 0, .8], curve: [.5, .25], exit: [-.6, -1.7, 1, .4, -.1, 0, .95] });
   return {
     update(p, t) {
       put(desk, KF(KD, p)); put(lap, KF(KL, p));
@@ -1357,8 +1359,8 @@ def('web', g => {
 def('mobile', g => {
   const s = screen(560, 1200, drawPhone), ph = makePhone(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(ph, w, th);
-  const KP = arc([1.7, -.1, .6, .48, .55, -.32, 1.6], { from: [4.6, .3, -1.5, .05, -1.1, .15, .9], curve: [.35, .5], exit: [-1.3, .2, -1.5, 0, .5, 0, .95] });
-  const KW = arc([3.3, .95, 1.6, .58, -.72, .26, 1.6], { delay: .08, from: [-.6, 3.4, -1.0, -.6, .3, -.2, .7], curve: [.6, .15], exit: [.4, 1.7, -1, -.2, .2, 0, .9] });
+  const KP = arc([1.75, -.1, .6, -.22, .5, -.38, 1.6], { from: [4.6, .3, -1.5, .05, -1.1, .15, .9], curve: [.35, .5], exit: [-1.3, .2, -1.5, 0, .5, 0, .95] });
+  const KW = arc([3.25, 1.0, 1.6, -.25, -.6, .3, 1.6], { delay: .08, from: [-.6, 3.4, -1.0, -.6, .3, -.2, .7], curve: [.6, .15], exit: [.4, 1.7, -1, -.2, .2, 0, .9] });
   let done = new Set([0, 1, 2]), tap = null, toastTxt = '', lastTap = -1, lastCyc = -1;
   return {
     update(p, t) {
@@ -1387,7 +1389,7 @@ def('mobile', g => {
 /* III · Watch — the hero: worn band, three-quarter view so the loop reads; wakes, taps, confirms. */
 def('watch', g => {
   const s = screen(300, 368, drawWatch), w = makeWatch(s), th = makeThread(), ring = pulseRing(g, .32), ring2 = pulseRing(g, .32); g.add(w, th);
-  const KW = arc([2.25, -.1, .2, .58, -1.0, .28, 3.1], { from: [.6, -.3, -9, .1, -1.1, .2, .9], curve: [.5, .5], hold: [-.1, .08, 0, -.04, .16, 0, 1], exit: [0, .2, -6, .1, .4, 0, .9] });
+  const KW = arc([2.3, -.1, .2, -.2, -.95, .3, 3.1], { from: [.6, -.3, -9, .1, -1.1, .2, .9], curve: [.5, .5], hold: [-.1, .08, 0, -.04, .16, 0, 1], exit: [0, .2, -6, .1, .4, 0, .9] });
   let tap = null, lastTap = -1;
   return {
     update(p, t) {
@@ -1431,7 +1433,7 @@ def('connected', g => {
         const [t0, sc] = RID[i], e = 1 - (1 - sm(win(p, .08 + i * .05, .42 + i * .05))) ** 2, u = t0 + p * .5 + t * (.02 + .03 * lit), v = lem(u, 3.2).applyMatrix4(th.matrixWorld); L(g, v);
         d.position.lerpVectors(coreG.position, v, e); d.position.y += Math.sin(t * TAU / 7 + i) * .04;
         d.scale.setScalar(Math.max(.001, sc * (.15 + .85 * e)));
-        d.rotation.set(.12 + Math.sin(t * .35 + i) * .05, -.3 + Math.sin(t * .25 + i * 1.3) * .18 + (1 - e) * .6 * (i % 2 ? 1 : -1), 0);
+        d.rotation.set(-.1 + Math.sin(t * .35 + i) * .05, -.3 + Math.sin(t * .25 + i * 1.3) * .18 + (1 - e) * .6 * (i % 2 ? 1 : -1), 0);
         if (d.userData.lid) d.userData.lid.rotation.x = -.24;
         const a = coreG.position, pos = wires[i].geometry.attributes.position; pos.setXYZ(0, a.x, a.y, a.z); pos.setXYZ(1, d.position.x, d.position.y, d.position.z); pos.needsUpdate = true; wires[i].visible = lit > .05;
         const ph = (t * .4 + i * .37) % 1, out = i % 2 ? ph : 1 - ph;
@@ -1446,8 +1448,8 @@ def('connected', g => {
 def('operations', g => {
   const s = screen(900, 1260, drawOps), tab = makeTablet(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(tab, w, th);
-  const KT = arc([1.7, .05, -.2, .62, .5, -.2, 1.05], { from: [0, -2.6, 0, -1.25, 0, 0, .9], curve: [.5, .2], exit: [0, -2.2, -.5, -.6, 0, 0, .95] });
-  const KW = arc([2.7, -1.35, 2.6, .55, -.8, .3, 1.05], { delay: .07, from: [-4.4, .5, -1, .2, .9, .1, .8], curve: [.4, .6], exit: [1.6, -.4, -1, 0, -.4, 0, .9] });
+  const KT = arc([1.75, .1, -.2, -.25, .5, -.22, 1.05], { from: [0, -2.6, 0, -1.25, 0, 0, .9], curve: [.5, .2], exit: [0, -2.2, -.5, -.6, 0, 0, .95] });
+  const KW = arc([2.75, -1.35, 2.6, -.25, -.7, .3, 1.05], { delay: .07, from: [-4.4, .5, -1, .2, .9, .1, .8], curve: [.4, .6], exit: [1.6, -.4, -1, 0, -.4, 0, .9] });
   let tap = null, lastTap = -1;
   return {
     update(p, t) {
@@ -1475,8 +1477,8 @@ def('operations', g => {
 def('housekeeper', g => {
   const sp = screen(560, 1200, drawPhone), st = screen(900, 1260, drawHK);
   const tab = makeTablet(st), ph = makePhone(sp), pk = packet(g); g.add(tab, ph);
-  const KT = arc([1.35, .3, -.8, .55, -.55, .22, 1.35], { from: [4.6, .2, -2, 0, -.9, 0, .9], curve: [.3, .5], exit: [-1.5, .3, -2, 0, .4, 0, .95] });
-  const KP = arc([2.85, -.65, 1.5, .45, .6, -.3, 1.35], { delay: .07, from: [.4, 3.6, 1, -.5, -.2, .25, .8], curve: [.6, .15], exit: [.5, -2.6, 1, .4, 0, 0, .95] });
+  const KT = arc([1.45, .3, -.8, -.22, -.5, .25, 1.35], { from: [4.6, .2, -2, 0, -.9, 0, .9], curve: [.3, .5], exit: [-1.5, .3, -2, 0, .4, 0, .95] });
+  const KP = arc([2.9, -.65, 1.5, -.2, .55, -.35, 1.35], { delay: .07, from: [.4, 3.6, 1, -.5, -.2, .25, .8], curve: [.6, .15], exit: [.5, -2.6, 1, -.3, 0, 0, .95] });
   let tap = null, lastTap = -1, done = new Set([0, 1, 2]);
   return {
     update(p, t) {
@@ -1501,7 +1503,7 @@ def('contact', g => {
   const s = screen(560, 1200, drawChat), ph = makePhone(s), th = makeThread(), pk = packet(g);
   const lap = makeLaptop(screen(1024, 640, drawCMS)); g.add(ph, lap, th);
   const msg = '워치로 알림 받을 수 있을까요?';
-  const KP = arc([2.0, .1, 1.3, .45, -.5, .3, 1.3], { from: [-.3, -3.6, 2.0, .7, .25, -.35, .8], curve: [.6, .3], exit: [0, 2.2, -1, -.2, 0, 0, .95] });
+  const KP = arc([2.1, .1, 1.3, -.22, -.45, .35, 1.3], { from: [-.3, -3.6, 2.0, -.5, .25, -.35, .8], curve: [.6, .3], exit: [0, 2.2, -1, -.2, 0, 0, .95] });
   const KL = arc([2.9, -.7, -5.0, .7, -.62, .12, 1.3], { delay: .08, from: [0, .4, -10, 0, -.3, 0, 1], curve: [.4, .4], exit: [1, .6, -4, 0, .2, 0, .95] });
   return {
     update(p, t) {
@@ -1537,7 +1539,7 @@ def('work', g => {
       items.forEach((d, i) => {
         const a = spin + i / items.length * TAU, e = 1 - (1 - sm(win(p, i * .05, .32 + i * .05))) ** 2;
         d.position.set(2.45 + Math.sin(a) * R, -.15 + Math.sin(t * TAU / 7 + i * 1.3) * .05 + (1 - e) * -2.2, -1.2 + Math.cos(a) * R - (1 - e) * 1.2);
-        d.rotation.set(.08 + (1 - e) * .3, a + (1 - e) * .5, 0);
+        d.rotation.set(-.08 - (1 - e) * .3, a + (1 - e) * .5, 0);
         d.scale.setScalar(Math.max(.001, SCL[i] * (.55 + .45 * e) * (1 + .1 * Math.cos(a))));
       });
       if (items[3].userData.lid) items[3].userData.lid.rotation.x = -.25;
@@ -1567,7 +1569,7 @@ root.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial && !o.userD
   const lap = makeLaptop(sD), ph = makePhone(sP), wa = makeWatch(sW);
   const coreG = new THREE.Group(), core = box(.62, .62, .62, .16, M.bglass), inner = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 24), M.lime), halo = new THREE.Mesh(new THREE.SphereGeometry(.55, 24, 24), M.glow.clone());
   coreG.add(core, inner, halo); W0.add(lap, ph, wa, coreG);
-  const D = { web: { o: lap, scr: lap.userData.scr, home: [-2.1, -.7, 0, .62, .58, -.12, .85], s: sD, i: 0 }, mob: { o: ph, scr: ph.userData.scr, home: [2.3, -.15, .6, .42, -.5, .26, 1.6], s: sP, i: 1 }, wat: { o: wa, scr: wa.userData.scr, home: [.75, 1.3, 1.8, .5, -.7, .2, 1.5], s: sW, i: 2 } };
+  const D = { web: { o: lap, scr: lap.userData.scr, home: [-2.1, -.7, 0, .62, .58, -.12, .85], s: sD, i: 0 }, mob: { o: ph, scr: ph.userData.scr, home: [2.3, -.15, .6, -.2, -.5, .3, 1.6], s: sP, i: 1 }, wat: { o: wa, scr: wa.userData.scr, home: [.75, 1.3, 1.8, -.25, -.65, .22, 1.5], s: sW, i: 2 } };
   coreG.position.set(0, .15, -.6);
   // wires (tubes) + packets
   const wire = {}, wireMat = new THREE.MeshBasicMaterial({ color: 0xd4ff3a, transparent: true, opacity: .55, toneMapped: false });
@@ -1629,7 +1631,7 @@ root.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial && !o.userD
     const narrow = cam.aspect < 1.2;
     for (const k in D) {
       const d = D[k], hm = d.home.slice(); if (narrow) { if (k === 'web') { hm[0] = -.9; hm[1] = -1.9; hm[6] = .66; } if (k === 'mob') { hm[0] = 1.55; hm[1] = 1.35; hm[6] = 1.2; } if (k === 'wat') { hm[0] = -1.1; hm[1] = 1.9; hm[6] = 1.4; } }
-      const e0 = clamp(inT * 1.35 - d.i * .17), e = 1 - (1 - e0) ** 3, ey = 1 - (1 - e0) ** 5, from = [hm[0] + (hm[0] < 0 ? -1.4 : 1.4), hm[1] - 2.4, hm[2] - 2.6, hm[3] + .35, hm[4] + (d.i % 2 ? .45 : -.45), 0, hm[6] * .55];
+      const e0 = clamp(inT * 1.35 - d.i * .17), e = 1 - (1 - e0) ** 3, ey = 1 - (1 - e0) ** 5, from = [hm[0] + (hm[0] < 0 ? -1.4 : 1.4), hm[1] - 2.4, hm[2] - 2.6, hm[3] - .35, hm[4] + (d.i % 2 ? .45 : -.45), 0, hm[6] * .55];
       put(d.o, from.map((v, j) => lerp(v, hm[j], j === 1 ? ey : e)));
       breath(d.o, t, d.i * 2, .6);
       const hv = hover === k ? 1 : 0; d.hv = (d.hv || 0) + (hv - (d.hv || 0)) * .15; d.o.scale.multiplyScalar(1 + .05 * d.hv); d.o.position.z += .3 * d.hv;
@@ -1657,6 +1659,7 @@ const covers = [...document.querySelectorAll('.cover.c3d')];
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+const SHIFT = { web: 1.9, connected: 1.7, work: .5, housekeeper: .3, operations: .3 };
 let cur = null, ps = 0, es = 0, lastNow = performance.now();
 function loop(now) {
   const dt = Math.min(.05, (now - lastNow) / 1000); lastNow = now;
@@ -1676,7 +1679,7 @@ function loop(now) {
   const sc = SC[name];
   if (sc) {
     const mob = innerWidth / innerHeight < .9, rise = (1 - ease(clamp(es))) * -2.6;
-    sc.g.position.set(mob ? -1.12 : 0, (mob ? 1.0 : 0) + rise, 0); sc.g.scale.setScalar(mob ? .62 : 1);
+    sc.g.position.set(mob ? -1.12 : SHIFT[name] ?? .6, (mob ? 1.0 : 0) + rise, 0); sc.g.scale.setScalar(mob ? .62 : 1);
     sc.update(clamp(ps), t);
   }
   const kp = 1 - Math.exp(-dt / .6); root.rotation.y += ((mx * .14) - root.rotation.y) * kp; root.rotation.x += ((my * .07) - root.rotation.x) * kp;
@@ -1702,7 +1705,7 @@ requestAnimationFrame(loop);
   const shot = (w, h) => { R.setSize(w, h, false); return R.domElement.toDataURL('image/png'); };
   if (ws.length) {
     const sc = screen(300, 368, drawWatch); sc.redraw({ wake: 1, note: true, noteA: '다음 · 14:00', noteB: '논현동 정OO님', ring: .42 });
-    const w = makeWatch(sc); w.rotation.set(.3, -.78, .08); S.add(w);
+    const w = makeWatch(sc); w.rotation.set(-.18, -.8, .2); S.add(w);
     const cam = new THREE.PerspectiveCamera(16, 720 / 820, .1, 50); cam.position.set(.06, .02, 4.2);
     R.render(S, cam); const url = shot(720, 820); R.render(S, cam); const url2 = R.domElement.toDataURL('image/png');
     ws.forEach(el => { const img = new Image(); img.alt = '워치 체크인 화면'; img.className = 'still'; img.src = url2 || url; img.onload = () => el.classList.add('ready'); el.appendChild(img); });
