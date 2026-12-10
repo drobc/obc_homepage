@@ -290,20 +290,22 @@ function makeDesktop(s) {
    (≈ 60 × 46 mm cross-section, i.e. a 165 mm wrist). The band is swept along that loop, 22 mm wide, 2.8 mm thick,
    with the pin-and-tuck tail lying on top of it at the back — the way a worn band actually sits. */
 function sweepBand(pts, w, th, opt = {}) {
-  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), N = opt.seg || 180, X = V(1, 0, 0);
-  const prof = [], cr = th / 2, cs = 6, hw = w / 2 - cr; // pill-edged rectangle (u across, v outward)
-  [[hw, 0, -Math.PI / 2], [-hw, 0, Math.PI / 2]].forEach(([cx, , a0]) => { for (let k = 0; k <= cs * 2; k++) { const a = a0 + k / (cs * 2) * Math.PI; prof.push([cx + Math.cos(a) * cr, Math.sin(a) * cr]); } });
-  const P = prof.length, pos = [], idx = [], center = opt.center || V(0, 0, 0);
-  let sign = 0;
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), N = opt.seg || 200, X = V(1, 0, 0);
+  // cross-section: soft superellipse (rounded edges) with a slightly domed outer face, flat inner face
+  const prof = [], NP = 56, ex = 2 / 5, dome = th * .22;
+  for (let k = 0; k < NP; k++) { const a = k / NP * TAU, c = Math.cos(a), sn = Math.sin(a), u = Math.sign(c) * Math.abs(c) ** ex * w / 2, v0 = Math.sign(sn) * Math.abs(sn) ** ex * th / 2; prof.push([u, v0 + th / 2 + (sn > 0 ? dome * sn * (1 - (2 * u / w) ** 2) : 0)]); }
+  const pos = [], idx = [], center = opt.center || V(0, 0, 0);
   for (let i = 0; i <= N; i++) {
     const s = i / N, p = curve.getPointAt(s), tn = curve.getTangentAt(s), n = new THREE.Vector3().crossVectors(X, tn).normalize();
-    if (!sign) sign = n.dot(p.clone().sub(center)) >= 0 ? 1 : -1; n.multiplyScalar(sign);
-    const wf = opt.width ? opt.width(s) : 1, off = opt.offset ? opt.offset(s) : 0;
-    for (const [u, v] of prof) { const q = p.clone().addScaledVector(X, u * wf).addScaledVector(n, v * Math.max(.25, wf) + off + cr); pos.push(q.x, q.y, q.z); }
+    if (n.dot(p.clone().sub(center)) < 0) n.negate();
+    const wf = opt.width ? opt.width(s) : 1, off = opt.offset ? opt.offset(s) : 0, tf = opt.thick ? opt.thick(s) : 1;
+    for (const [u, v] of prof) { const q = p.clone().addScaledVector(X, u * wf).addScaledVector(n, v * tf + off); pos.push(q.x, q.y, q.z); }
   }
-  for (let i = 0; i < N; i++) for (let k = 0; k < P; k++) { const a = i * P + k, b = i * P + (k + 1) % P, c = a + P, d = b + P; idx.push(a, c, b, b, c, d); }
+  for (let i = 0; i < N; i++) for (let k = 0; k < NP; k++) { const a = i * NP + k, b = i * NP + (k + 1) % NP, c = a + NP, d = b + NP; idx.push(a, c, b, b, c, d); }
+  // close both ends (the ends that show are already tapered to a rounded tip)
+  [0, N].forEach(i => { const ctr = pos.length / 3; let cx = 0, cy = 0, cz = 0; for (let k = 0; k < NP; k++) { cx += pos[(i * NP + k) * 3]; cy += pos[(i * NP + k) * 3 + 1]; cz += pos[(i * NP + k) * 3 + 2]; } pos.push(cx / NP, cy / NP, cz / NP); for (let k = 0; k < NP; k++) { const a = i * NP + k, b = i * NP + (k + 1) % NP; i ? idx.push(ctr, a, b) : idx.push(ctr, b, a); } });
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  return new THREE.Mesh(geo, M.band);
+  const m = new THREE.Mesh(geo, opt.mat || M.band); m.userData.curve = curve; return m;
 }
 function makeWatch(s, straps = true) {
   const g = new THREE.Group(), W = .436, H = .515, D = .108, R = .118;
@@ -317,24 +319,42 @@ function makeWatch(s, straps = true) {
   const cap = new THREE.Mesh(new THREE.CircleGeometry(.036, 40), M.space); cap.rotation.y = Math.PI / 2; cap.position.set(W / 2 + .0475, .1, -.004); g.add(cap);
   const btn = slab(.016, .15, .008, .04, .006, M.watchAlu, 3); btn.position.set(W / 2 + .003, -.085, -.006); g.add(btn);
   const spk = new THREE.Mesh(roundedPlane(.16, .012, .006), M.slot); spk.rotation.y = -Math.PI / 2; spk.position.set(-W / 2 - .0012, -.02, -.006); g.add(spk);
-  // back: domed sensor crystal with rings
-  const back = disc(.17, .02, M.sensorRing, 64); back.position.z = -D / 2 - .002; g.add(back);
-  const sen = new THREE.Mesh(new THREE.SphereGeometry(.16, 40, 16, 0, TAU, 0, .42), M.sensor); sen.rotation.x = -Math.PI / 2; sen.position.z = -D / 2 - .062; sen.scale.z = .55; g.add(sen);
+  // back: domed dark crystal with concentric rings and four sensor windows (health sensor array)
+  const back = disc(.176, .014, M.sensorRing, 64); back.position.z = -D / 2 - .001; g.add(back);
+  const domePts = []; for (let k = 0; k <= 16; k++) { const r = .158 * k / 16; domePts.push(new THREE.Vector2(r, .026 * Math.cos(k / 16 * Math.PI / 2))); }
+  const dome = new THREE.Mesh(new THREE.LatheGeometry(domePts.reverse(), 64), M.sensor); dome.rotation.x = -Math.PI / 2; dome.position.z = -D / 2 - .008; g.add(dome);
+  [.06, .112].forEach(r => { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .0025, 8, 80), M.space); ring.position.z = -D / 2 - .008 - .026 * Math.cos(r / .158 * Math.PI / 2) - .001; g.add(ring); });
+  for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + Math.PI / 4, win_ = new THREE.Mesh(new THREE.CircleGeometry(.016, 24), M.lensIn); win_.position.set(Math.cos(a) * .086, Math.sin(a) * .086, -D / 2 - .008 - .026 * Math.cos(.086 / .158 * Math.PI / 2) - .0015); win_.rotation.y = Math.PI; g.add(win_); }
   if (straps) {
-    // wrist cross-section ellipse chosen so it passes through both lugs: the band leaves the case already on its curve
-    const lug = H / 2 - .012, ry = .335, a0 = Math.asin(lug / ry), rz = (.57 - .012) / (1 + Math.cos(a0)), zc = -.012 - rz * Math.cos(a0), BW = .246, BT = .031;
+    /* Two-piece sport band, as worn: the pin strap (from the top lug) wraps over the back and lies on the hole strap
+       (from the bottom lug); a stainless pin sits in one hole, the remaining holes show past the pin strap's tip,
+       and the hole strap's end tucks away underneath. Wrist cross-section ellipse passes through both lugs. */
+    const lug = H / 2 - .012, ry = .335, a0 = Math.asin(lug / ry), rz = (.57 - .012) / (1 + Math.cos(a0)), zc = -.012 - rz * Math.cos(a0), BW = .246, BT = .03;
+    const center = V(0, 0, zc), rad = d => d * Math.PI / 180, A0 = a0 * 180 / Math.PI - 4;
     const loop = a => V(0, Math.sin(a) * ry, zc + Math.cos(a) * rz);
-    const pts = []; const A0 = a0 * 180 / Math.PI - 4;
-    for (let a = A0; a <= 360 - A0 + .01; a += (360 - 2 * A0) / 40) pts.push(loop(a * Math.PI / 180));
-    const center = V(0, 0, zc);
-    g.add(sweepBand(pts, BW, BT, { center }));
-    // tuck tail: rides on top of the band across the back, rounded tip
-    const tail = []; for (let a = 150; a <= 228; a += 6) tail.push(loop(a * Math.PI / 180));
-    g.add(sweepBand(tail, BW * .98, BT * .9, { center, seg: 60, offset: s => BT * .86 * sm(s / .2), width: s => s > .86 ? Math.sqrt(Math.max(0, 1 - ((s - .86) / .14) ** 2)) : 1 }));
-    const pin = disc(.014, .012, M.silver, 24); const pp = loop(214 * Math.PI / 180), pn = pp.clone().sub(center).normalize();
-    pin.position.copy(pp).addScaledVector(pn, BT * 2 + .004); pin.lookAt(pp.clone().addScaledVector(pn, 1)); pin.rotateX(Math.PI / 2); g.add(pin);
+    const nrm = a => V(0, Math.sin(a) / ry, Math.cos(a) / rz).normalize(); // outward ellipse normal
+    const arcPts = (d0, d1, n = 36) => { const o = []; for (let k = 0; k <= n; k++) o.push(loop(rad(d0 + (d1 - d0) * k / n))); return o; };
+    const TIP = 212, UNDER = 150; // pin strap tip angle, hole strap end angle (hidden under the pin strap)
+    // hole strap: bottom lug → back, ends (tucked) under the pin strap
+    g.add(sweepBand(arcPts(360 - A0, UNDER), BW, BT, { center, width: s => s > .94 ? .9 + .1 * Math.cos((s - .94) / .06 * Math.PI / 2) : 1 }));
+    // pin strap: top lug → over the back, rides up onto the hole strap, rounded tip
+    const span = TIP - A0, sOf = d => (d - A0) / span;
+    g.add(sweepBand(arcPts(A0, TIP, 48), BW, BT, { center, seg: 240,
+      offset: s => BT * .97 * sm((s - sOf(UNDER - 8)) / (sOf(UNDER + 6) - sOf(UNDER - 8))),
+      width: s => s > .93 ? Math.sqrt(Math.max(.02, 1 - ((s - .93) / .07) ** 2)) : 1,
+      thick: s => s > .96 ? .8 : 1 }));
+    // stainless pin through the pin strap, near its tip
+    const pinA = rad(TIP - 9), pp = loop(pinA), pn = nrm(pinA);
+    const pinHead = new THREE.Mesh(new THREE.CylinderGeometry(.021, .023, .012, 32), M.silver); pinHead.position.copy(pp).addScaledVector(pn, BT * 2 + BT * .22 + .004);
+    pinHead.quaternion.setFromUnitVectors(V(0, 1, 0), pn); g.add(pinHead);
+    // holes in the hole strap that remain visible past the tip (≈ 6 mm pitch)
+    const holeG = new THREE.CylinderGeometry(.017, .017, .006, 24), holeRim = new THREE.TorusGeometry(.019, .0035, 8, 28);
+    for (let k = 1; k <= 5; k++) { const a = rad(TIP + 3 + k * 7.4), hp = loop(a), hn = nrm(a);
+      const h = new THREE.Mesh(holeG, M.slot); h.position.copy(hp).addScaledVector(hn, BT + BT * .22 - .001); h.quaternion.setFromUnitVectors(V(0, 1, 0), hn); g.add(h);
+      const r = new THREE.Mesh(holeRim, M.band); r.position.copy(hp).addScaledVector(hn, BT + BT * .22 - .0005); r.quaternion.setFromUnitVectors(V(0, 0, 1), hn); g.add(r); }
     // band connectors sliding into the case
-    [1, -1].forEach(sd => { const c = slab(.25, .02, .008, .05, .006, M.slot, 3); c.position.set(0, sd * (H / 2 - .004), -.012); g.add(c); });
+    // band slots: a dark seam where each strap disappears into the case
+    [1, -1].forEach(sd => { const c = slab(.262, .016, .007, .046, .006, M.slot, 3); c.position.set(0, sd * (H / 2 - .002), -.014); g.add(c); });
   }
   g.userData.real = REAL.watch; return g;
 }
@@ -446,7 +466,7 @@ def('mobile', g => {
   const s = screen(560, 1200, drawPhone), ph = makePhone(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(ph, w, th);
   const KP = arc([1.5, -.05, .3, .08, -.36, .04, 1.45], { from: [1.8, -2.6, -3.0, .4, -.5, .08, .55] });
-  const KW = arc([3.2, .85, 1.5, .2, -.62, .06, 1.45], { delay: .06, from: [1.4, -2.2, -2.2, .3, -.55, .05, .5] });
+  const KW = arc([3.2, .85, 1.5, .3, -.85, .08, 1.45], { delay: .06, from: [1.4, -2.2, -2.2, .3, -.55, .05, .5] });
   let done = new Set([0, 1, 2]), tap = null, toastTxt = '', lastTap = -1, lastCyc = -1;
   return {
     update(p, t) {
@@ -475,7 +495,7 @@ def('mobile', g => {
 /* III · Watch — the hero: worn band, three-quarter view so the loop reads; wakes, taps, confirms. */
 def('watch', g => {
   const s = screen(300, 368, drawWatch), w = makeWatch(s), th = makeThread(), ring = pulseRing(g, .32), ring2 = pulseRing(g, .32); g.add(w, th);
-  const KW = arc([2.3, -.1, .5, .2, -.58, .05, 3.3], { from: [1.6, -2.4, -3.0, .5, -.6, .1, .5], hold: [-.1, .08, 0, -.04, .14, 0, 1] });
+  const KW = arc([2.25, -.15, .2, .34, -.92, .1, 3.1], { from: [1.6, -2.4, -3.0, .5, -.5, .1, .5], hold: [-.1, .08, 0, -.04, .16, 0, 1] });
   let tap = null, lastTap = -1;
   return {
     update(p, t) {
