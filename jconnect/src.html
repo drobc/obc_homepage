@@ -249,7 +249,16 @@ body.ready #lines{opacity:0}
 .worries b{font-size:clamp(22px,2vw,30px);font-weight:700;letter-spacing:-.045em;line-height:1.12}
 .worries a:hover b{color:var(--blue)}
 .feat.why{scroll-margin-top:90px}
+/* worries → answers: one full screen each; scrolling settles on every panel (proximity: the rest of the page scrolls freely) */
+.snap{scroll-margin-top:0;min-height:100vh;min-height:100svh;box-sizing:border-box;padding-top:max(96px,10vh);padding-bottom:56px}
+.blk.snap{display:flex;flex-direction:column;justify-content:center;margin:0}
+.feat.why.snap{align-content:center;align-items:center;margin-bottom:0}
+.blk.snap .worries b{font-size:clamp(26px,2.6vw,40px)}
+.blk.snap .sub-h{margin-bottom:clamp(28px,5vh,56px)}
+
 .worry{display:inline-block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:12px}
+.feat.why.snap .worry{display:block;font-size:clamp(20px,1.7vw,26px);font-weight:600;letter-spacing:-.03em;color:var(--mute);margin-bottom:18px}
+.feat.why.snap h4{font-size:clamp(15px,1.1vw,18px);color:var(--blue)}
 .proof{list-style:none;margin-top:18px;border-top:1px solid rgba(0,0,0,.12)}
 .proof li{font-size:13px;font-weight:600;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.08);display:flex;gap:8px}
 .proof li::before{content:"✓";color:var(--blue)}
@@ -485,7 +494,7 @@ const cmsMock=`<div class="win" style="width:min(520px,100%)"><div class="bar"><
 /* ---------------- chapters ---------------- */
 const CH=[
  {id:'direct',name:'Why',theme:'dark',merge:true,sub:'외주를 맡길 때 드는 네 가지 걱정에 이렇게 답합니다.',html:`
-  <div class="blk">
+  <div class="blk snap">
    <h3 class="sub-h reveal">고객의 걱정 → <span style="white-space:nowrap">J-Connect의 답</span></h3>
    <div class="worries reveal">
     <a href="#why-1"><q>실력 있는 사람이 맡을까?</q><span class="no">01</span><b>검증된 전문가 팀이<br>직접 만듭니다</b></a>
@@ -495,17 +504,17 @@ const CH=[
    </div>
   </div>
 
-  <article class="feat why reveal" id="why-1"><div class="tx"><span class="worry">“실력 있는 사람이 맡을까?”</span><h4>01 검증된 전문가 팀이 직접 만듭니다</h4><p>박사 출신 기획자, 세계 디자인 어워드 수상 디자이너, 대기업·외국계 출신 개발자들. 13년차 리드 엔지니어가 이끄는 이 팀이 프로젝트에 직접 들어갑니다. 재하청 없이, 상담한 팀이 끝까지 만듭니다.</p>
+  <article class="feat why snap reveal" id="why-1"><div class="tx"><span class="worry">“실력 있는 사람이 맡을까?”</span><h4>01 검증된 전문가 팀이 직접 만듭니다</h4><p>박사 출신 기획자, 세계 디자인 어워드 수상 디자이너, 대기업·외국계 출신 개발자들. 13년차 리드 엔지니어가 이끄는 이 팀이 프로젝트에 직접 들어갑니다. 재하청 없이, 상담한 팀이 끝까지 만듭니다.</p>
     <ul class="proof"><li>박사 기획자</li><li>세계 디자인 어워드 수상 디자이너</li><li>대기업·외국계 출신 개발자</li><li>재하청·재위탁 없음</li></ul></div>
    <div class="chain-wrap cmp" id="cmp"><div class="lane bad"><div class="lh"><b>일반 에이전시</b><span class="res">전달 4번 · <em>요청이 바뀝니다</em></span></div><div class="chain"><div class="rail"></div><div class="node you"><div class="c">🙋</div><small>고객</small></div><div class="node "><div class="c">💼</div><small>영업</small></div><div class="node "><div class="c">🗂</div><small>PM</small></div><div class="node "><div class="c">📝</div><small>기획</small></div><div class="node dev"><div class="c">⌨</div><small>개발자</small></div><div class="msg"></div></div></div><div class="lane good"><div class="lh"><b>제이커넥트</b><span class="res">전달 1번 · <em>요청 그대로</em></span></div><div class="chain"><div class="rail"></div><div class="node you"><div class="c">🙋</div><small>고객</small></div><div class="node dev team"><div class="c">j</div><small>기획·디자인·개발 팀</small></div><div class="msg"></div></div></div></div>
   </article>
 
-  <article class="feat why reveal" id="why-2"><div class="tx"><span class="worry">“비용이 부담되지 않을까?”</span><h4>02 에이전시급 결과, 스튜디오 가격</h4><p>영업 조직, 중간 PM, 큰 사무실처럼 결과물과 상관없는 비용을 빼고 견적을 냅니다. 프로젝트에 꼭 필요한 전문가만 팀으로 꾸리고, 직접 운영하는 제품에서 검증된 모듈을 재사용해 기간과 비용을 줄입니다. 금액은 시작 전에 한 장짜리 제안서로 확정합니다.</p>
+  <article class="feat why snap reveal" id="why-2"><div class="tx"><span class="worry">“비용이 부담되지 않을까?”</span><h4>02 에이전시급 결과, 스튜디오 가격</h4><p>영업 조직, 중간 PM, 큰 사무실처럼 결과물과 상관없는 비용을 빼고 견적을 냅니다. 프로젝트에 꼭 필요한 전문가만 팀으로 꾸리고, 직접 운영하는 제품에서 검증된 모듈을 재사용해 기간과 비용을 줄입니다. 금액은 시작 전에 한 장짜리 제안서로 확정합니다.</p>
     <ul class="proof"><li>중간 마진·간접비 없는 견적</li><li>검증된 모듈 재사용으로 기간 단축</li><li>1페이지 제안서로 금액 사전 확정</li><li>계약 범위 내 수정은 추가 비용 없음</li></ul></div>
    <div class="canvas duo" style="--bg:radial-gradient(ellipse 90% 80% at 30% 20%,#3a46ff 0%,#2F3BFF 40%,#1a22a8 100%);min-height:520px">${sheetMock()}<div class="report"><div class="rh"><b>주간 리포트</b><span>3주차</span></div><div class="rr"><i class="ok">●</i>완료 · 관리자 예약 화면, 배정 API</div><div class="rr"><i class="warn">●</i>이슈 · 결제 연동 테스트 계정 대기</div><div class="rr"><i>●</i>다음 주 · 직원 앱 체크인</div><div class="bar2"><i style="width:46%"></i></div><small>전체 일정 46% · 예정대로 진행 중</small></div></div>
   </article>
 
-  <article class="feat why reveal" id="why-3"><div class="tx"><span class="worry">“납품 후 방치되지 않을까?”</span><h4>03 만든 팀이 운영까지</h4><p>납품은 운영의 시작입니다. 안정화 기간에는 무상으로 대응하고, 이후에는 모니터링과 자동화로 문제를 고객보다 먼저 찾습니다. 유지보수는 만든 팀이 월 단위나 건별로 이어서 맡습니다.</p>
+  <article class="feat why snap reveal" id="why-3"><div class="tx"><span class="worry">“납품 후 방치되지 않을까?”</span><h4>03 만든 팀이 운영까지</h4><p>납품은 운영의 시작입니다. 안정화 기간에는 무상으로 대응하고, 이후에는 모니터링과 자동화로 문제를 고객보다 먼저 찾습니다. 유지보수는 만든 팀이 월 단위나 건별로 이어서 맡습니다.</p>
     <ul class="proof"><li>안정화 기간 무상 대응</li><li>모니터링·자동화 운영</li><li>월 단위·건별 유지보수</li></ul></div>
    <div class="canvas" style="--bg:radial-gradient(ellipse 90% 80% at 70% 20%,#2b2e3b 0%,#14151b 60%,#0a0a0d 100%);min-height:520px"><div class="tline"><div class="tl-h">납품 이후 타임라인</div>
      <div class="st done"><i></i><b>납품</b><span>소스코드·문서 이관</span></div>
@@ -515,7 +524,7 @@ const CH=[
      <div class="loop">∞</div></div></div>
   </article>
 
-  <article class="feat why reveal" id="why-4"><div class="tx"><span class="worry">“이 업체에 묶이지 않을까?”</span><h4>04 코드와 문서는 모두 고객 소유</h4><p>소스코드와 문서를 모두 넘겨드립니다. 저희가 아닌 다른 팀도 그대로 이어받아 운영할 수 있는 상태로 정리해서 드립니다.</p>
+  <article class="feat why snap reveal" id="why-4"><div class="tx"><span class="worry">“이 업체에 묶이지 않을까?”</span><h4>04 코드와 문서는 모두 고객 소유</h4><p>소스코드와 문서를 모두 넘겨드립니다. 저희가 아닌 다른 팀도 그대로 이어받아 운영할 수 있는 상태로 정리해서 드립니다.</p>
     <ul class="proof"><li>소스코드 전량 이관</li><li>설계·운영 문서 포함</li><li>다른 팀도 이어받을 수 있는 구조</li></ul></div>
    <div class="canvas" style="--bg:radial-gradient(ellipse 90% 80% at 30% 80%,#18564a 0%,#0b2a24 60%,#05130f 100%);min-height:520px"><div class="tree"><div class="th"><b>handover/</b><span class="badge">고객 소유</span></div>
      <div>📁 src/<span>전체 소스코드</span></div><div>📁 infra/<span>배포·서버 설정</span></div><div>📁 docs/<span>설계·API 문서</span></div><div class="in">📄 README.md<span>설치·실행 방법</span></div><div class="in">📄 운영가이드.md<span>모니터링·장애 대응</span></div><div class="in">📄 인수인계.md<span>다음 팀을 위한 안내</span></div><div class="ft">✓ 이관 완료 · 저장소 권한 고객 계정으로 이전</div></div></div>
@@ -879,6 +888,35 @@ requestAnimationFrame(frame);
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 /*GL*/
+</script>
+<script>
+/* worries → answers: each panel is one screen. When scrolling comes to rest near a panel's top, it settles onto it
+   (a short pause before the next one). Tall panels on small screens can still be read freely inside. */
+(function(){
+  var panels=[].slice.call(document.querySelectorAll('.snap')); if(!panels.length)return;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, timer=0, auto=false, touching=false;
+  function top(el){var y=0;for(;el;el=el.offsetParent)y+=el.offsetTop;return y;}
+  var anchor=scrollY;
+  function settle(){
+    if(touching)return;
+    var vh=innerHeight, y=scrollY, dir=y-anchor, T=panels.map(top), n=T.length, step=vh*.08, target=null;
+    var endAll=T[n-1]+panels[n-1].offsetHeight;
+    if(y<T[0]-vh*.45||y>endAll-vh+2){anchor=y;return;}       // outside the panel run
+    if(y<T[0]){target=dir>0?T[0]:null;}
+    else{
+      var i=n-1; while(i>0&&y<T[i])i--;
+      var h=panels[i].offsetHeight, last=T[i]+Math.max(0,h-vh);  // last resting point inside panel i
+      if(y>T[i]+2&&y<last-2){anchor=y;return;}                // reading inside a tall panel
+      if(dir>0) target = y-last>step ? (i+1<n?T[i+1]:null) : (y>last?last:T[i]);
+      else if(dir<0) target = (i+1<n&&T[i+1]-y>step&&y>last) ? last : (y-T[i]<=step?T[i]:(i+1<n?T[i+1]:null));
+    }
+    if(target===null||Math.abs(target-y)<3){anchor=y;return;}
+    auto=true; anchor=target; scrollTo({top:target,behavior:reduce?'auto':'smooth'}); setTimeout(function(){auto=false;},750);
+  }
+  addEventListener('scroll',function(){if(auto)return;clearTimeout(timer);timer=setTimeout(settle,160);},{passive:true});
+  addEventListener('touchstart',function(){touching=true;},{passive:true});
+  addEventListener('touchend',function(){touching=false;clearTimeout(timer);timer=setTimeout(settle,220);},{passive:true});
+})();
 </script>
 <script>
 /* 상담 접수: 기존 백엔드 jc-ops/inquiry (nginx가 /api/inquiry 를 프록시) */

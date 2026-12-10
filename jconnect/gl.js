@@ -400,9 +400,9 @@ function put(o, k) { o.position.set(k[0], k[1], k[2]); o.rotation.set(k[3], k[4]
    Vertical offset resolves earlier than horizontal/depth, so the path is a glide that curves up into place. */
 function arc(h, o = {}) {
   const f = o.from || [2.2, -2.4, -3.2, .42, -.55, .1, .55], d = o.delay || 0, x = o.exit || [-.35, .8, -1.5, -.1, .22, 0, .95], hd = o.hold || [-.12, .1, 0, -.03, .1, 0, 1];
-  const at = (m, my) => h.map((v, j) => j === 6 ? v * (1 - (1 - f[6]) * m) : v + f[j] * (j === 1 ? my : m));
+  const [cm, cy] = o.curve || [.42, .16], at = (m, my) => h.map((v, j) => j === 6 ? v * (1 - (1 - f[6]) * m) : v + f[j] * (j === 1 ? my : m));
   const add = a => h.map((v, j) => j === 6 ? v * a[6] : v + a[j]);
-  return [[0, ...at(1, 1)], [.18 + d, ...at(.42, .16)], [.4 + d, ...h], [.7, ...add(hd)], [1, ...add(x)]];
+  return [[0, ...at(1, 1)], [.18 + d, ...at(cm, cy)], [.4 + d, ...h], [.7, ...add(hd)], [1, ...add(x)]];
 }
 // one slow shared rhythm (≈ 7 s), tiny amplitude — devices rest on the same air
 function breath(o, t, i, a = 1) { if (RM) return; const w = TAU / 7; o.position.y += Math.sin(t * w + i * .9) * .035 * a; o.rotation.x += Math.sin(t * w * .8 + i) * .016 * a; o.rotation.y += Math.sin(t * w * .6 + i * 1.4) * .028 * a; }
@@ -439,8 +439,8 @@ def('web', g => {
   const dash = screen(1024, 640, drawDash), cms = screen(1024, 640, drawCMS);
   const desk = makeDesktop(dash), lap = makeLaptop(cms), th = makeThread(), pk = packet(g); g.add(desk, lap, th);
   const word = '사전등록 오픈';
-  const KD = arc([1.95, .62, -1.4, .04, -.3, 0, .56], { from: [2.0, -1.8, -3.0, .3, -.45, 0, .6] });
-  const KL = arc([1.0, -1.42, 1.4, .44, .58, 0, .56], { delay: .05, from: [1.6, -2.6, -2.0, .35, .5, 0, .55] });
+  const KD = arc([1.95, .62, -1.4, .04, -.3, 0, .56], { delay: .06, from: [.3, 3.4, -3.5, -.35, .25, 0, .7], curve: [.3, .5], exit: [.2, 1.5, -2, -.15, .1, 0, .95] });
+  const KL = arc([1.0, -1.42, 1.4, .44, .58, 0, .56], { from: [-.4, -3.2, 1.0, .9, -.25, 0, .8], curve: [.5, .25], exit: [-.6, -1.7, 1, .4, -.1, 0, .95] });
   return {
     update(p, t) {
       put(desk, KF(KD, p)); put(lap, KF(KL, p));
@@ -465,8 +465,8 @@ def('web', g => {
 def('mobile', g => {
   const s = screen(560, 1200, drawPhone), ph = makePhone(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(ph, w, th);
-  const KP = arc([1.5, -.05, .3, .08, -.36, .04, 1.45], { from: [1.8, -2.6, -3.0, .4, -.5, .08, .55] });
-  const KW = arc([3.2, .85, 1.5, .3, -.85, .08, 1.45], { delay: .06, from: [1.4, -2.2, -2.2, .3, -.55, .05, .5] });
+  const KP = arc([1.5, -.05, .3, .08, -.36, .04, 1.45], { from: [4.6, .3, -1.5, .05, -1.1, .15, .9], curve: [.35, .5], exit: [-1.3, .2, -1.5, 0, .5, 0, .95] });
+  const KW = arc([3.2, .85, 1.5, .3, -.85, .08, 1.45], { delay: .08, from: [-.6, 3.4, -1.0, -.6, .3, -.2, .7], curve: [.6, .15], exit: [.4, 1.7, -1, -.2, .2, 0, .9] });
   let done = new Set([0, 1, 2]), tap = null, toastTxt = '', lastTap = -1, lastCyc = -1;
   return {
     update(p, t) {
@@ -495,7 +495,7 @@ def('mobile', g => {
 /* III · Watch — the hero: worn band, three-quarter view so the loop reads; wakes, taps, confirms. */
 def('watch', g => {
   const s = screen(300, 368, drawWatch), w = makeWatch(s), th = makeThread(), ring = pulseRing(g, .32), ring2 = pulseRing(g, .32); g.add(w, th);
-  const KW = arc([2.25, -.15, .2, .34, -.92, .1, 3.1], { from: [1.6, -2.4, -3.0, .5, -.5, .1, .5], hold: [-.1, .08, 0, -.04, .16, 0, 1] });
+  const KW = arc([2.25, -.15, .2, .34, -.92, .1, 3.1], { from: [.6, -.3, -9, .1, -1.1, .2, .9], curve: [.5, .5], hold: [-.1, .08, 0, -.04, .16, 0, 1], exit: [0, .2, -6, .1, .4, 0, .9] });
   let tap = null, lastTap = -1;
   return {
     update(p, t) {
@@ -554,8 +554,8 @@ def('connected', g => {
 def('operations', g => {
   const s = screen(900, 1260, drawOps), tab = makeTablet(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(tab, w, th);
-  const KT = arc([1.6, .1, -.2, .14, -.42, .03, 1.0], { from: [2.0, -2.2, -3.0, .35, -.5, .06, .6] });
-  const KW = arc([2.85, -1.3, 2.6, .22, -.7, .05, 1.0], { delay: .06, from: [1.0, -2.0, -2.0, .3, -.5, .05, .5] });
+  const KT = arc([1.6, .1, -.2, .14, -.42, .03, 1.0], { from: [0, -2.6, 0, -1.25, 0, 0, .9], curve: [.5, .2], exit: [0, -2.2, -.5, -.6, 0, 0, .95] });
+  const KW = arc([2.85, -1.3, 2.6, .22, -.7, .05, 1.0], { delay: .07, from: [-4.4, .5, -1, .2, .9, .1, .8], curve: [.4, .6], exit: [1.6, -.4, -1, 0, -.4, 0, .9] });
   let tap = null, lastTap = -1;
   return {
     update(p, t) {
@@ -583,8 +583,8 @@ def('operations', g => {
 def('housekeeper', g => {
   const sp = screen(560, 1200, drawPhone), st = screen(900, 1260, drawHK);
   const tab = makeTablet(st), ph = makePhone(sp), pk = packet(g); g.add(tab, ph);
-  const KT = arc([1.35, .25, -.8, .1, -.5, .03, 1.05], { from: [1.8, -2.0, -3.0, .3, -.5, .06, .6] });
-  const KP = arc([3.25, -.45, 1.3, .08, -.42, .05, 1.05], { delay: .06, from: [1.4, -2.4, -2.2, .35, -.45, .06, .55] });
+  const KT = arc([1.35, .25, -.8, .1, -.5, .03, 1.05], { from: [4.6, .2, -2, 0, -.9, 0, .9], curve: [.3, .5], exit: [-1.5, .3, -2, 0, .4, 0, .95] });
+  const KP = arc([3.25, -.45, 1.3, .08, -.42, .05, 1.05], { delay: .07, from: [.4, 3.6, 1, -.5, -.2, .25, .8], curve: [.6, .15], exit: [.5, -2.6, 1, .4, 0, 0, .95] });
   let tap = null, lastTap = -1, done = new Set([0, 1, 2]);
   return {
     update(p, t) {
@@ -609,8 +609,8 @@ def('contact', g => {
   const s = screen(560, 1200, drawChat), ph = makePhone(s), th = makeThread(), pk = packet(g);
   const lap = makeLaptop(screen(1024, 640, drawCMS)); g.add(ph, lap, th);
   const msg = '워치로 알림 받을 수 있을까요?';
-  const KP = arc([2.05, .05, 1.1, .06, -.3, -.02, 1.25], { from: [1.8, -2.6, -3.0, .4, -.5, -.06, .55] });
-  const KL = arc([3.9, -.9, -6.0, .4, -.62, 0, 1.25], { delay: .06, from: [1.4, -2.4, -2.0, .3, -.45, 0, .55] });
+  const KP = arc([2.05, .05, 1.1, .06, -.3, -.02, 1.25], { from: [-.3, -3.6, 2.0, .7, .25, -.35, .8], curve: [.6, .3], exit: [0, 2.2, -1, -.2, 0, 0, .95] });
+  const KL = arc([3.9, -.9, -6.0, .4, -.62, 0, 1.25], { delay: .08, from: [0, .4, -10, 0, -.3, 0, 1], curve: [.4, .4], exit: [1, .6, -4, 0, .2, 0, .95] });
   return {
     update(p, t) {
       put(ph, KF(KP, p)); put(lap, KF(KL, p));
