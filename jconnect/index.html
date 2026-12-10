@@ -1089,12 +1089,15 @@ Object.assign(M, {
   keycap: new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: .62, metalness: .05 }),
   well: new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .8 }),
   track: new THREE.MeshPhysicalMaterial({ color: 0xb4b6ba, metalness: .55, roughness: .3, clearcoat: .6, clearcoatRoughness: .15 }),
-  cover: new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .14, metalness: 0, clearcoat: .6, clearcoatRoughness: .12, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: .1 }),
+  cover: new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .2, metalness: 0, clearcoat: .22, clearcoatRoughness: .18, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: .06 }),
   sensor: new THREE.MeshPhysicalMaterial({ color: 0x15161a, roughness: .1, clearcoat: 1 }),
   sensorRing: new THREE.MeshPhysicalMaterial({ color: 0x2b2d33, roughness: .35, metalness: .2, clearcoat: .8 }),
   // fluoroelastomer sport band: matte, soft sheen, no gloss
   band: new THREE.MeshPhysicalMaterial({ color: 0xe0623f, roughness: .64, metalness: 0, sheen: .35, sheenRoughness: .8, sheenColor: new THREE.Color(0xffb196), clearcoat: .06, clearcoatRoughness: .7 }),
   slot: new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: .7 }),
+  spaceBlack: new THREE.MeshPhysicalMaterial({ color: 0x2c2d31, metalness: .85, roughness: .36, envMapIntensity: 1.35, clearcoat: .15, clearcoatRoughness: .4 }),
+  blackTi: new THREE.MeshPhysicalMaterial({ color: 0x3a3a3d, metalness: 1, roughness: .28, envMapIntensity: 1.3 }),
+  trackD: new THREE.MeshPhysicalMaterial({ color: 0x2a2b2f, metalness: .6, roughness: .32, clearcoat: .7, clearcoatRoughness: .12 }),
 });
 const REAL = { phone: 1, watch: 1, tablet: 177.5 / 89.4 / 1.9, laptop: 304 / 89.4 / 3.0, desktop: 547 / 89.4 / 3.9 };
 function rrShape(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
@@ -1114,12 +1117,12 @@ function addScreen(g, w, h, r, s, z, lit) {
 }
 function makePhone(s) { // iPhone 16 Pro: 71.5 × 149.6 × 8.25 mm
   const g = new THREE.Group(), W = .8, H = 1.673, D = .092;
-  g.add(slab(W, H, .13, D, .018, M.titan));
+  g.add(slab(W, H, .13, D, .018, M.blackTi));
   const front = new THREE.Mesh(roundedPlane(W - .022, H - .022, .117), M.bglass); front.position.z = D / 2 + .0005; g.add(front);
   const back = new THREE.Mesh(roundedPlane(W - .022, H - .022, .117), M.frost); back.position.z = -D / 2 - .0005; back.rotation.y = Math.PI; g.add(back);
   addScreen(g, .748, 1.62, .1, s, D / 2 + .0015);
   // action button + volume (left), side button + camera control (right, flush sapphire)
-  [[-1, .5, .07], [-1, .34, .13], [-1, .18, .13], [1, .3, .2]].forEach(([sd, y, h]) => { const b = slab(.03, h, .012, .03, .008, M.titan, 3); b.rotation.y = Math.PI / 2; b.position.set(sd * (W / 2 + .004), y, 0); g.add(b); });
+  [[-1, .5, .07], [-1, .34, .13], [-1, .18, .13], [1, .3, .2]].forEach(([sd, y, h]) => { const b = slab(.03, h, .012, .03, .008, M.blackTi, 3); b.rotation.y = Math.PI / 2; b.position.set(sd * (W / 2 + .004), y, 0); g.add(b); });
   const cc = slab(.026, .2, .012, .02, .006, M.bglass, 3); cc.rotation.y = Math.PI / 2; cc.position.set(W / 2 + .002, -.22, 0); g.add(cc);
   // antenna bands
   [[-1, .62], [1, .62], [-1, -.62], [1, -.62]].forEach(([sd, y]) => { const a = new THREE.Mesh(new THREE.BoxGeometry(.006, .018, D * .72), M.frost); a.position.set(sd * (W / 2 + .0005), y, 0); g.add(a); });
@@ -1143,7 +1146,7 @@ function makeTablet(s) {
 }
 function makeLaptop(s) {
   const g = new THREE.Group(), BW = 3.0, BD = 2.05, BT = .07;
-  const base = slab(BW, BD, .11, BT, .02, M.silver); base.rotation.x = -Math.PI / 2; g.add(base);
+  const base = slab(BW, BD, .11, BT, .02, M.spaceBlack); base.rotation.x = -Math.PI / 2; g.add(base);
   const top = BT / 2;
   const kbg = new THREE.Group(); kbg.rotation.x = -Math.PI / 2; kbg.position.set(0, top + .0008, -.33); g.add(kbg);
   const kb = addScreen(kbg, 2.66, 1.02, .05, null, 0, true);
@@ -1153,11 +1156,11 @@ function makeLaptop(s) {
   const dm = new THREE.Object3D(), lime = new THREE.Color(0xd4ff3a), dark = new THREE.Color(0xffffff);
   const place = (k, i, dn) => { dm.position.set(k.x, top + .018 - dn * .012, k.z); dm.scale.set(k.w, 1, k.d); dm.updateMatrix(); inst.setMatrixAt(i, dm.matrix); };
   keys.forEach((k, i) => { place(k, i, 0); inst.setColorAt(i, dark); }); g.add(inst);
-  const tp = new THREE.Mesh(roundedPlane(1.25, .76, .05), M.track); tp.rotation.x = -Math.PI / 2; tp.position.set(0, top + .0008, .58); g.add(tp);
+  const tp = new THREE.Mesh(roundedPlane(1.25, .76, .05), M.trackD); tp.rotation.x = -Math.PI / 2; tp.position.set(0, top + .0008, .58); g.add(tp);
   const hinge = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 2.4, 24), M.space); hinge.rotation.z = Math.PI / 2; hinge.position.set(0, top, -BD / 2 + .02); g.add(hinge);
   const lid = new THREE.Group(); lid.position.set(0, top, -BD / 2 + .02); g.add(lid);
   const inner = new THREE.Group(); inner.position.y = .985; lid.add(inner);
-  const panel = slab(BW, 1.97, .11, .034, .01, M.silver); panel.position.z = -.002; inner.add(panel);
+  const panel = slab(BW, 1.97, .11, .034, .01, M.spaceBlack); panel.position.z = -.002; inner.add(panel);
   const bz = new THREE.Mesh(roundedPlane(BW - .03, 1.94, .1), M.bglass); bz.position.z = .0155; inner.add(bz);
   const scr = addScreen(inner, 2.84, 1.78, .03, s, .0165);
   const notch = new THREE.Mesh(roundedPlane(.3, .08, .025), M.bglass); notch.position.set(0, .89, .019); inner.add(notch);
@@ -1315,7 +1318,7 @@ function pulseRing(g, r = .5) {
   return { at(o, a) { m.position.copy(o.position); m.quaternion.copy(o.quaternion); const on = a > 0 && a < 1; m.visible = on; if (!on) return; const e = 1 - (1 - a) ** 3; m.scale.setScalar(1 + e * 1.4); m.material.opacity = .75 * (1 - a) ** 1.5; } };
 }
 const L = (g, v) => g.worldToLocal(v);
-const openLid = (lap, p, a, b) => { lap.userData.lid.rotation.x = lerp(1.52, -.26, 1 - (1 - sm(win(p, a, b))) ** 2); };
+const openLid = (lap, p, a, b) => { lap.userData.lid.rotation.x = lerp(1.52, -.42, 1 - (1 - sm(win(p, a, b))) ** 2); };
 
 /* ---------------- scenes ---------------- */
 const root = new THREE.Group(); scene.add(root);
@@ -1328,8 +1331,8 @@ def('web', g => {
   const dash = screen(1024, 640, drawDash), cms = screen(1024, 640, drawCMS);
   const desk = makeDesktop(dash), lap = makeLaptop(cms), th = makeThread(), pk = packet(g); g.add(desk, lap, th);
   const word = '사전등록 오픈';
-  const KD = arc([1.95, .62, -1.4, .04, -.3, 0, .56], { delay: .06, from: [.3, 3.4, -3.5, -.35, .25, 0, .7], curve: [.3, .5], exit: [.2, 1.5, -2, -.15, .1, 0, .95] });
-  const KL = arc([1.0, -1.42, 1.4, .44, .58, 0, .56], { from: [-.4, -3.2, 1.0, .9, -.25, 0, .8], curve: [.5, .25], exit: [-.6, -1.7, 1, .4, -.1, 0, .95] });
+  const KD = arc([3.35, 1.3, -6.5, .14, -.42, .04, .95], { delay: .06, from: [.3, 3.4, -3.5, -.35, .25, 0, .7], curve: [.3, .5], exit: [.2, 1.5, -2, -.15, .1, 0, .95] });
+  const KL = arc([1.45, -.75, .9, .7, .6, -.14, .95], { from: [-.4, -3.2, 1.0, .9, -.25, 0, .8], curve: [.5, .25], exit: [-.6, -1.7, 1, .4, -.1, 0, .95] });
   return {
     update(p, t) {
       put(desk, KF(KD, p)); put(lap, KF(KL, p));
@@ -1354,8 +1357,8 @@ def('web', g => {
 def('mobile', g => {
   const s = screen(560, 1200, drawPhone), ph = makePhone(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(ph, w, th);
-  const KP = arc([1.5, -.05, .3, .08, -.36, .04, 1.45], { from: [4.6, .3, -1.5, .05, -1.1, .15, .9], curve: [.35, .5], exit: [-1.3, .2, -1.5, 0, .5, 0, .95] });
-  const KW = arc([3.2, .85, 1.5, .3, -.85, .08, 1.45], { delay: .08, from: [-.6, 3.4, -1.0, -.6, .3, -.2, .7], curve: [.6, .15], exit: [.4, 1.7, -1, -.2, .2, 0, .9] });
+  const KP = arc([1.7, -.1, .6, .48, .55, -.32, 1.6], { from: [4.6, .3, -1.5, .05, -1.1, .15, .9], curve: [.35, .5], exit: [-1.3, .2, -1.5, 0, .5, 0, .95] });
+  const KW = arc([3.3, .95, 1.6, .58, -.72, .26, 1.6], { delay: .08, from: [-.6, 3.4, -1.0, -.6, .3, -.2, .7], curve: [.6, .15], exit: [.4, 1.7, -1, -.2, .2, 0, .9] });
   let done = new Set([0, 1, 2]), tap = null, toastTxt = '', lastTap = -1, lastCyc = -1;
   return {
     update(p, t) {
@@ -1384,7 +1387,7 @@ def('mobile', g => {
 /* III · Watch — the hero: worn band, three-quarter view so the loop reads; wakes, taps, confirms. */
 def('watch', g => {
   const s = screen(300, 368, drawWatch), w = makeWatch(s), th = makeThread(), ring = pulseRing(g, .32), ring2 = pulseRing(g, .32); g.add(w, th);
-  const KW = arc([2.25, -.15, .2, .34, -.92, .1, 3.1], { from: [.6, -.3, -9, .1, -1.1, .2, .9], curve: [.5, .5], hold: [-.1, .08, 0, -.04, .16, 0, 1], exit: [0, .2, -6, .1, .4, 0, .9] });
+  const KW = arc([2.25, -.1, .2, .58, -1.0, .28, 3.1], { from: [.6, -.3, -9, .1, -1.1, .2, .9], curve: [.5, .5], hold: [-.1, .08, 0, -.04, .16, 0, 1], exit: [0, .2, -6, .1, .4, 0, .9] });
   let tap = null, lastTap = -1;
   return {
     update(p, t) {
@@ -1443,8 +1446,8 @@ def('connected', g => {
 def('operations', g => {
   const s = screen(900, 1260, drawOps), tab = makeTablet(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(tab, w, th);
-  const KT = arc([1.6, .1, -.2, .14, -.42, .03, 1.0], { from: [0, -2.6, 0, -1.25, 0, 0, .9], curve: [.5, .2], exit: [0, -2.2, -.5, -.6, 0, 0, .95] });
-  const KW = arc([2.85, -1.3, 2.6, .22, -.7, .05, 1.0], { delay: .07, from: [-4.4, .5, -1, .2, .9, .1, .8], curve: [.4, .6], exit: [1.6, -.4, -1, 0, -.4, 0, .9] });
+  const KT = arc([1.7, .05, -.2, .62, .5, -.2, 1.05], { from: [0, -2.6, 0, -1.25, 0, 0, .9], curve: [.5, .2], exit: [0, -2.2, -.5, -.6, 0, 0, .95] });
+  const KW = arc([2.7, -1.35, 2.6, .55, -.8, .3, 1.05], { delay: .07, from: [-4.4, .5, -1, .2, .9, .1, .8], curve: [.4, .6], exit: [1.6, -.4, -1, 0, -.4, 0, .9] });
   let tap = null, lastTap = -1;
   return {
     update(p, t) {
@@ -1472,8 +1475,8 @@ def('operations', g => {
 def('housekeeper', g => {
   const sp = screen(560, 1200, drawPhone), st = screen(900, 1260, drawHK);
   const tab = makeTablet(st), ph = makePhone(sp), pk = packet(g); g.add(tab, ph);
-  const KT = arc([1.35, .25, -.8, .1, -.5, .03, 1.05], { from: [4.6, .2, -2, 0, -.9, 0, .9], curve: [.3, .5], exit: [-1.5, .3, -2, 0, .4, 0, .95] });
-  const KP = arc([3.25, -.45, 1.3, .08, -.42, .05, 1.05], { delay: .07, from: [.4, 3.6, 1, -.5, -.2, .25, .8], curve: [.6, .15], exit: [.5, -2.6, 1, .4, 0, 0, .95] });
+  const KT = arc([1.35, .3, -.8, .55, -.55, .22, 1.35], { from: [4.6, .2, -2, 0, -.9, 0, .9], curve: [.3, .5], exit: [-1.5, .3, -2, 0, .4, 0, .95] });
+  const KP = arc([2.85, -.65, 1.5, .45, .6, -.3, 1.35], { delay: .07, from: [.4, 3.6, 1, -.5, -.2, .25, .8], curve: [.6, .15], exit: [.5, -2.6, 1, .4, 0, 0, .95] });
   let tap = null, lastTap = -1, done = new Set([0, 1, 2]);
   return {
     update(p, t) {
@@ -1498,8 +1501,8 @@ def('contact', g => {
   const s = screen(560, 1200, drawChat), ph = makePhone(s), th = makeThread(), pk = packet(g);
   const lap = makeLaptop(screen(1024, 640, drawCMS)); g.add(ph, lap, th);
   const msg = '워치로 알림 받을 수 있을까요?';
-  const KP = arc([2.05, .05, 1.1, .06, -.3, -.02, 1.25], { from: [-.3, -3.6, 2.0, .7, .25, -.35, .8], curve: [.6, .3], exit: [0, 2.2, -1, -.2, 0, 0, .95] });
-  const KL = arc([3.9, -.9, -6.0, .4, -.62, 0, 1.25], { delay: .08, from: [0, .4, -10, 0, -.3, 0, 1], curve: [.4, .4], exit: [1, .6, -4, 0, .2, 0, .95] });
+  const KP = arc([2.0, .1, 1.3, .45, -.5, .3, 1.3], { from: [-.3, -3.6, 2.0, .7, .25, -.35, .8], curve: [.6, .3], exit: [0, 2.2, -1, -.2, 0, 0, .95] });
+  const KL = arc([2.9, -.7, -5.0, .7, -.62, .12, 1.3], { delay: .08, from: [0, .4, -10, 0, -.3, 0, 1], curve: [.4, .4], exit: [1, .6, -4, 0, .2, 0, .95] });
   return {
     update(p, t) {
       put(ph, KF(KP, p)); put(lap, KF(KL, p));
@@ -1564,7 +1567,7 @@ root.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial && !o.userD
   const lap = makeLaptop(sD), ph = makePhone(sP), wa = makeWatch(sW);
   const coreG = new THREE.Group(), core = box(.62, .62, .62, .16, M.bglass), inner = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 24), M.lime), halo = new THREE.Mesh(new THREE.SphereGeometry(.55, 24, 24), M.glow.clone());
   coreG.add(core, inner, halo); W0.add(lap, ph, wa, coreG);
-  const D = { web: { o: lap, scr: lap.userData.scr, home: [-2.35, -.55, 0, .32, .5, 0, .8], s: sD, i: 0 }, mob: { o: ph, scr: ph.userData.scr, home: [2.35, -.15, .4, .05, -.42, 0, 1.55], s: sP, i: 1 }, wat: { o: wa, scr: wa.userData.scr, home: [.8, 1.25, 1.6, .2, -.45, 0, 1.45], s: sW, i: 2 } };
+  const D = { web: { o: lap, scr: lap.userData.scr, home: [-2.1, -.7, 0, .62, .58, -.12, .85], s: sD, i: 0 }, mob: { o: ph, scr: ph.userData.scr, home: [2.3, -.15, .6, .42, -.5, .26, 1.6], s: sP, i: 1 }, wat: { o: wa, scr: wa.userData.scr, home: [.75, 1.3, 1.8, .5, -.7, .2, 1.5], s: sW, i: 2 } };
   coreG.position.set(0, .15, -.6);
   // wires (tubes) + packets
   const wire = {}, wireMat = new THREE.MeshBasicMaterial({ color: 0xd4ff3a, transparent: true, opacity: .55, toneMapped: false });
