@@ -358,7 +358,7 @@ body.ready #lines{opacity:0}
  .snap{border-radius:22px 22px 0 0}
 }
 @media (max-width:420px){.team-sec .steps.people{grid-template-columns:1fr;gap:12px}.people .step{display:grid;grid-template-columns:40px 1fr;column-gap:14px}.people .mono{margin:0;grid-row:span 5}}
-html{overflow-x:clip}
+@supports (overflow:clip){html,body{overflow-x:clip}}
 .drop{left:min(200px,calc(100vw - 272px));max-width:calc(100vw - 24px)}
 .canvas{grid-template-columns:minmax(0,1fr)}.canvas>*{min-width:0}
 .tree,.tline{max-width:100%;box-sizing:border-box}
