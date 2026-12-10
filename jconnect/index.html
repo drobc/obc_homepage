@@ -254,6 +254,8 @@ body.ready #lines{opacity:0}
 .feat.why{scroll-margin-top:90px}
 /* worries → answers: one full screen each; scrolling settles on every panel (proximity: the rest of the page scrolls freely) */
 .snap{scroll-margin-top:0;min-height:100vh;min-height:100svh;box-sizing:border-box;padding-top:max(96px,10vh);padding-bottom:56px}
+.snap{position:sticky;top:0;background:var(--paper);border-radius:28px 28px 0 0;box-shadow:0 -24px 48px -28px rgba(20,20,18,.22)}
+.snap:first-child,.blk.snap:not(.team-sec):not(.proc-sec){border-radius:0;box-shadow:none}
 .blk.snap{display:flex;flex-direction:column;justify-content:center;margin:0}
 .feat.why.snap{align-content:center;align-items:center;margin-bottom:0}
 .blk.snap .worries b{font-size:clamp(26px,2.6vw,40px)}
@@ -346,6 +348,32 @@ body.ready #lines{opacity:0}
  .track .step .no{position:absolute;left:0;top:0;margin:0}
 }
 
+.snap ~ :not(.snap){position:relative;z-index:1;background:var(--paper)}
+@media (max-width:1000px){
+ .people .step{min-height:0;justify-content:flex-start;padding:20px 18px 22px;border-radius:20px}
+ .people .mono{position:static;width:40px;height:40px;font-size:17px;margin-bottom:16px}
+ .people .step .no{font-size:30px}
+ .people .step h5{font-size:17px}.people .step p{font-size:14px}
+ .proc-box{border-radius:24px;padding:32px 22px}
+ .snap{border-radius:22px 22px 0 0}
+}
+@media (max-width:420px){.team-sec .steps.people{grid-template-columns:1fr;gap:12px}.people .step{display:grid;grid-template-columns:40px 1fr;column-gap:14px}.people .mono{margin:0;grid-row:span 5}}
+html{overflow-x:clip}
+.drop{left:min(200px,calc(100vw - 272px));max-width:calc(100vw - 24px)}
+.canvas{grid-template-columns:minmax(0,1fr)}.canvas>*{min-width:0}
+.tree,.tline{max-width:100%;box-sizing:border-box}
+@media (min-width:1001px) and (max-width:1300px){.card .canvas .phone{zoom:.8}}
+.form input,.form textarea{min-width:0;width:100%;box-sizing:border-box}
+.form label{min-width:0}
+@media (max-width:1000px){.form{grid-template-columns:minmax(0,1fr);padding:22px 18px}}
+.form input[type=checkbox]{width:auto;flex:none}
+@media (max-width:520px){.cloud{height:440px}}
+@media (min-width:1001px) and (max-width:1300px){.team-sec .steps.people{grid-template-columns:1fr 1fr}.people .step{min-height:clamp(200px,28vh,260px)}}
+.people .step{justify-content:flex-start}
+.people .mono{position:static;flex:none;margin-bottom:auto}
+.people .mono+.no{margin-top:28px}
+@media (max-width:1000px){.people .mono{margin-bottom:16px}.people .mono+.no{margin-top:0}}
+@media (max-width:420px){.people .mono{margin:0}}
 /* process */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
 .step{padding:18px 22px 0 0}
@@ -420,6 +448,7 @@ svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 footer{position:relative;z-index:2;background:var(--paper);padding:0 0 30px}
 footer .big{margin-left:var(--gut);font-weight:800;font-size:clamp(80px,14vw,230px);letter-spacing:-.07em;line-height:.8;white-space:nowrap}
 footer .big i{font-style:normal;font-weight:300;color:var(--blue)}
+@media (max-width:520px){footer .big{font-size:min(80px,calc((100vw - 2*var(--gut))/4.3))}}
 footer .meta{margin:40px 14px 0 var(--gut);display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px;font-size:12px;line-height:1.7;color:var(--ink-2);border-top:1px solid rgba(0,0,0,.15);padding-top:16px}
 footer .meta b{color:var(--ink);display:block}
 
@@ -488,7 +517,7 @@ footer .meta b{color:var(--ink);display:block}
 <footer data-theme="light">
   <div class="big">Con<i>∞</i>ect.</div>
   <div class="meta">
-    <div><b>제이커넥트</b>대표 강호진 · 사업자등록번호 555-50-01033<br>서울특별시 강남구 테헤란로70길 12, 402-371A호 (대치동, H 타워)</div>
+    <div><b>제이커넥트</b>대표 강호진 · 사업자등록번호 555-50-01033<br>서울특별시 강남구 테헤란로70길 12, 402-371A호 (대치동, H&nbsp;타워)</div>
     <div><b>Contact</b>contact@j-connect.kr<br>010-3158-7590</div>
     <div><b>© J-Connect</b>All rights reserved.<br>Senior team, studio price.</div>
   </div>
@@ -863,9 +892,9 @@ $$('.reveal').forEach(el=>io.observe(el));
 const cloudItems=[];
 (function(){
   const rows=[[.35,17,['/watch-alert','/realtime-sync','/subscription','/slack-alert','/ssl-check','/migration'],18],[.9,40,['/react','/api','/pwa'],34],[.55,24,['/monitoring','/check-in','/offline','/deploy','/hotfix'],51],[1.2,54,['/typescript','/node.js'],65],[.7,30,['/python','/admin','/cms','/push'],83]];
-  const c=$('#cloud'),k=innerWidth<1000?.5:1;
+  const c=$('#cloud'),k=innerWidth<1000?Math.min(.62,innerWidth/760):Math.min(1,innerWidth/1300);
   rows.forEach(([z,fs,ws,top],ri)=>{const row=document.createElement('div');row.className='crow';row.style.top=top+'%';c.appendChild(row);
-    ws=ws.slice(0,k<1?3:99);ws.forEach((w,i)=>{const sp=document.createElement('span');sp.textContent=w;sp.style.left=(i*(100/ws.length)+(ri%2?6:0))+'%';sp.style.fontSize=Math.round(fs*k+ (k<1?6:0))+'px';sp.style.opacity=(.22+z*.55).toFixed(2);row.appendChild(sp);});
+    ws=ws.slice(0,k<1?3:99);ws.forEach((w,i)=>{const sp=document.createElement('span');sp.textContent=w;sp.style.left=(i*(100/ws.length)+(ri%2?6:0))+'%';sp.style.fontSize=Math.round(fs*k+(k<1?4:0))+'px';sp.style.opacity=(.22+z*.55).toFixed(2);row.appendChild(sp);});
     cloudItems.push({el:row,z,dir:ri%2?1:-1});});
 })();
 function cloudFrame(){const c=$('#cloud'),r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const p=(innerHeight-r.top)/(innerHeight+r.height);cloudItems.forEach(it=>it.el.style.transform=`translateX(${(.5-p)*it.z*180*it.dir}px)`);}
@@ -1760,29 +1789,10 @@ requestAnimationFrame(loop);
 /* worries → answers: each panel is one screen. When scrolling comes to rest near a panel's top, it settles onto it
    (a short pause before the next one). Tall panels on small screens can still be read freely inside. */
 (function(){
+  // stacked panels: natural scroll, each page slides over the previous one (no scroll hijacking)
   var panels=[].slice.call(document.querySelectorAll('.snap')); if(!panels.length)return;
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, timer=0, auto=false, touching=false;
-  function top(el){var y=0;for(;el;el=el.offsetParent)y+=el.offsetTop;return y;}
-  var anchor=scrollY;
-  function settle(){
-    if(touching)return;
-    var vh=innerHeight, y=scrollY, dir=y-anchor, T=panels.map(top), n=T.length, step=vh*.08, target=null;
-    var endAll=T[n-1]+panels[n-1].offsetHeight;
-    if(y<T[0]-vh*.45||y>endAll-vh+2){anchor=y;return;}       // outside the panel run
-    if(y<T[0]){target=dir>0?T[0]:null;}
-    else{
-      var i=n-1; while(i>0&&y<T[i])i--;
-      var h=panels[i].offsetHeight, last=T[i]+Math.max(0,h-vh);  // last resting point inside panel i
-      if(y>T[i]+2&&y<last-2){anchor=y;return;}                // reading inside a tall panel
-      if(dir>0) target = y-last>step ? (i+1<n?T[i+1]:null) : (y>last?last:T[i]);
-      else if(dir<0) target = (i+1<n&&T[i+1]-y>step&&y>last) ? last : (y-T[i]<=step?T[i]:(i+1<n?T[i+1]:null));
-    }
-    if(target===null||Math.abs(target-y)<3){anchor=y;return;}
-    auto=true; anchor=target; scrollTo({top:target,behavior:reduce?'auto':'smooth'}); setTimeout(function(){auto=false;},750);
-  }
-  addEventListener('scroll',function(){if(auto)return;clearTimeout(timer);timer=setTimeout(settle,160);},{passive:true});
-  addEventListener('touchstart',function(){touching=true;},{passive:true});
-  addEventListener('touchend',function(){touching=false;clearTimeout(timer);timer=setTimeout(settle,220);},{passive:true});
+  function fit(){var vh=innerHeight;panels.forEach(function(p){p.style.top=Math.min(0,vh-p.offsetHeight)+'px';});}
+  addEventListener('resize',fit); addEventListener('load',fit); fit(); setTimeout(fit,600);
 })();
 </script>
 <script>
