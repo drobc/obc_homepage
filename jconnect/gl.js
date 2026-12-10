@@ -26,6 +26,8 @@ const key = new THREE.DirectionalLight(0xfff4ea, 1.5); key.position.set(4, 6, 8)
 key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6, near: 1, far: 30 }); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 4;
 const rim = new THREE.DirectionalLight(0xd4ff3a, 0.9); rim.position.set(-6, 3, -5); scene.add(rim);
 const fill = new THREE.DirectionalLight(0x9fb0ff, 0.35); fill.position.set(-5, -3, 6); scene.add(fill);
+// cool edge light from back-right: keeps dark aluminium and titanium edges separated from dark backgrounds
+const edge = new THREE.DirectionalLight(0xe6ecff, 0.85); edge.position.set(7, 2, -6); scene.add(edge);
 scene.add(new THREE.AmbientLight(0xffffff, 0.22));
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -442,8 +444,8 @@ def('web', g => {
   const dash = screen(1024, 640, drawDash), cms = screen(1024, 640, drawCMS);
   const desk = makeDesktop(dash), lap = makeLaptop(cms), th = makeThread(), pk = packet(g); g.add(desk, lap, th);
   const word = '사전등록 오픈';
-  const KD = arc([3.35, 1.3, -6.5, .14, -.42, .04, .95], { delay: .06, from: [.3, 3.4, -3.5, -.35, .25, 0, .7], curve: [.3, .5], exit: [.2, 1.5, -2, -.15, .1, 0, .95] });
-  const KL = arc([1.45, -.75, .9, .7, .6, -.14, .95], { from: [-.4, -3.2, 1.0, .3, -.25, 0, .8], curve: [.5, .25], exit: [-.6, -1.7, 1, .4, -.1, 0, .95] });
+  const KD = arc([3.15, 2.0, -8.0, .1, -.38, .03, .82], { delay: .06, from: [.3, 3.4, -3.5, -.35, .25, 0, .7], curve: [.3, .5], exit: [.2, 1.5, -2, -.15, .1, 0, .95] });
+  const KL = arc([1.55, -.85, .9, .62, .55, -.12, .95], { from: [-.4, -3.2, 1.0, .3, -.25, 0, .8], curve: [.5, .25], exit: [-.6, -1.7, 1, .4, -.1, 0, .95] });
   return {
     update(p, t) {
       put(desk, KF(KD, p)); put(lap, KF(KL, p));
@@ -539,9 +541,9 @@ def('connected', g => {
       coreG.position.copy(th.position); coreG.scale.setScalar(.2 + .8 * sm(win(p, .02, .3)));
       core.rotation.set(t * .25, t * .35, t * .15); inner.scale.setScalar(1 + Math.sin(t * 3) * .1 * lit); halo.scale.setScalar(.6 + lit * (.6 + Math.sin(t * 2) * .08)); halo.material.opacity = .1 + .1 * lit;
       dev.forEach((d, i) => {
-        const [t0, sc] = RID[i], e = 1 - (1 - sm(win(p, .08 + i * .05, .42 + i * .05))) ** 2, u = t0 + p * .5 + t * (.02 + .03 * lit), v = lem(u, 3.2).applyMatrix4(th.matrixWorld); L(g, v);
+        const [t0, sc] = RID[i], e = 1 - (1 - sm(win(p, .08 + i * .05, .42 + i * .05))) ** 2, u = t0 + p * .5 + t * (.02 + .03 * lit), v = lem(u, 2.45).applyMatrix4(th.matrixWorld); L(g, v);
         d.position.lerpVectors(coreG.position, v, e); d.position.y += Math.sin(t * TAU / 7 + i) * .04;
-        d.scale.setScalar(Math.max(.001, sc * (.15 + .85 * e)));
+        d.scale.setScalar(Math.max(.001, sc * 1.4 * (.15 + .85 * e)));
         d.rotation.set(-.1 + Math.sin(t * .35 + i) * .05, -.3 + Math.sin(t * .25 + i * 1.3) * .18 + (1 - e) * .6 * (i % 2 ? 1 : -1), 0);
         if (d.userData.lid) d.userData.lid.rotation.x = -.24;
         const a = coreG.position, pos = wires[i].geometry.attributes.position; pos.setXYZ(0, a.x, a.y, a.z); pos.setXYZ(1, d.position.x, d.position.y, d.position.z); pos.needsUpdate = true; wires[i].visible = lit > .05;
@@ -558,7 +560,7 @@ def('operations', g => {
   const s = screen(900, 1260, drawOps), tab = makeTablet(s), ws = screen(300, 368, drawWatch), w = makeWatch(ws), th = makeThread(), pk = packet(g), ring = pulseRing(g, .32);
   g.add(tab, w, th);
   const KT = arc([1.75, .1, -.2, -.25, .5, -.22, 1.05], { from: [0, -2.6, 0, -1.25, 0, 0, .9], curve: [.5, .2], exit: [0, -2.2, -.5, -.6, 0, 0, .95] });
-  const KW = arc([2.75, -1.35, 2.6, -.25, -.7, .3, 1.05], { delay: .07, from: [-4.4, .5, -1, .2, .9, .1, .8], curve: [.4, .6], exit: [1.6, -.4, -1, 0, -.4, 0, .9] });
+  const KW = arc([.7, -1.15, 2.2, -.2, .5, -.14, 1.2], { delay: .07, from: [-3.4, -.6, -1, .2, .9, .1, .8], curve: [.4, .6], exit: [1.6, -.4, -1, 0, -.4, 0, .9] });
   let tap = null, lastTap = -1;
   return {
     update(p, t) {
@@ -612,7 +614,7 @@ def('contact', g => {
   const s = screen(560, 1200, drawChat), ph = makePhone(s), th = makeThread(), pk = packet(g);
   const lap = makeLaptop(screen(1024, 640, drawCMS)); g.add(ph, lap, th);
   const msg = '워치로 알림 받을 수 있을까요?';
-  const KP = arc([2.1, .1, 1.3, -.22, -.45, .35, 1.3], { from: [-.3, -3.6, 2.0, -.5, .25, -.35, .8], curve: [.6, .3], exit: [0, 2.2, -1, -.2, 0, 0, .95] });
+  const KP = arc([1.05, -.2, 1.4, -.2, -.42, .22, 1.3], { from: [-.3, -3.6, 2.0, -.5, .25, -.35, .8], curve: [.6, .3], exit: [0, 2.2, -1, -.2, 0, 0, .95] });
   const KL = arc([2.9, -.7, -5.0, .7, -.62, .12, 1.3], { delay: .08, from: [0, .4, -10, 0, -.3, 0, 1], curve: [.4, .4], exit: [1, .6, -4, 0, .2, 0, .95] });
   return {
     update(p, t) {
@@ -644,11 +646,11 @@ def('work', g => {
   return {
     update(p, t) {
       put(th, KF([[0, 2.45, -.2, -3.2, .25, 0, 0, .95], [1, 2.45, -.2, -3.2, .25, .6, 0, .95]], p)); th.userData.tick(t);
-      const spin = p * TAU * .12 + t * .025, R = 2.0;
+      const spin = p * TAU * .12 + t * .025, R = 1.75;
       items.forEach((d, i) => {
         const a = spin + i / items.length * TAU, e = 1 - (1 - sm(win(p, i * .05, .32 + i * .05))) ** 2;
-        d.position.set(2.45 + Math.sin(a) * R, -.15 + Math.sin(t * TAU / 7 + i * 1.3) * .05 + (1 - e) * -2.2, -1.2 + Math.cos(a) * R - (1 - e) * 1.2);
-        d.rotation.set(-.08 - (1 - e) * .3, a + (1 - e) * .5, 0);
+        d.position.set(1.95 + Math.sin(a) * R, -.15 + Math.sin(t * TAU / 7 + i * 1.3) * .05 + (1 - e) * -2.2, -1.2 + Math.cos(a) * R - (1 - e) * 1.2);
+        d.rotation.set(-.08 - (1 - e) * .3, -.18 + Math.sin(a) * .5 + (1 - e) * .5, 0); // screens stay toward the lens: a gallery, not a turntable
         d.scale.setScalar(Math.max(.001, SCL[i] * (.55 + .45 * e) * (1 + .1 * Math.cos(a))));
       });
       if (items[3].userData.lid) items[3].userData.lid.rotation.x = -.25;
@@ -768,6 +770,7 @@ const covers = [...document.querySelectorAll('.cover.c3d')];
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 let mx = 0, my = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+const MSHIFT = { web: -1.3, mobile: -.75, operations: -.75, contact: -1.0, work: -1.5, connected: -1.15 };
 const SHIFT = { web: .35, connected: .2, work: .2, housekeeper: .1, operations: .1 };
 let cur = null, ps = 0, es = 0, lastNow = performance.now();
 function loop(now) {
@@ -788,7 +791,7 @@ function loop(now) {
   const sc = SC[name];
   if (sc) {
     const mob = innerWidth / innerHeight < .9, rise = (1 - ease(clamp(es))) * -2.6;
-    sc.g.position.set(mob ? -1.12 : SHIFT[name] ?? .15, (mob ? 1.0 : 0) + rise, 0); sc.g.scale.setScalar(mob ? .62 : 1);
+    sc.g.position.set(mob ? (MSHIFT[name] ?? -1.12) : SHIFT[name] ?? .15, (mob ? 1.0 : 0) + rise, 0); sc.g.scale.setScalar(mob ? .62 : 1);
     sc.update(clamp(ps), t);
   }
   const kp = 1 - Math.exp(-dt / .6); root.rotation.y += ((mx * .14) - root.rotation.y) * kp; root.rotation.x += ((my * .07) - root.rotation.x) * kp;
