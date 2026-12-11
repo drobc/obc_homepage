@@ -254,8 +254,11 @@ body.ready #lines{opacity:0}
 .feat.why{scroll-margin-top:90px}
 /* worries → answers: one full screen each; scrolling settles on every panel (proximity: the rest of the page scrolls freely) */
 .snap{scroll-margin-top:0;min-height:100vh;min-height:100svh;box-sizing:border-box;padding-top:max(96px,10vh);padding-bottom:56px}
-.snap{position:sticky;top:0;background:var(--paper);border-radius:28px 28px 0 0;box-shadow:0 -24px 48px -28px rgba(20,20,18,.22)}
-.snap:first-child,.blk.snap:not(.team-sec):not(.proc-sec){border-radius:0;box-shadow:none}
+.snap{position:sticky;top:0;z-index:1}
+/* full-bleed page: the panel's paper runs edge to edge of the viewport, content stays in the column (--bl/--br set by script) */
+.snap::before,.snap ~ :not(.snap)::before{content:"";position:absolute;top:0;bottom:0;left:var(--bl,0);right:var(--br,0);background:var(--paper);z-index:-1;pointer-events:none}
+.snap::before{border-radius:28px 28px 0 0;box-shadow:0 -24px 48px -28px rgba(20,20,18,.22)}
+.snap:first-child::before,.blk.snap:not(.team-sec):not(.proc-sec)::before{border-radius:0;box-shadow:none}
 .blk.snap{display:flex;flex-direction:column;justify-content:center;margin:0}
 .feat.why.snap{align-content:center;align-items:center;margin-bottom:0}
 .blk.snap .worries b{font-size:clamp(26px,2.6vw,40px)}
@@ -348,14 +351,14 @@ body.ready #lines{opacity:0}
  .track .step .no{position:absolute;left:0;top:0;margin:0}
 }
 
-.snap ~ :not(.snap){position:relative;z-index:1;background:var(--paper)}
+.snap ~ :not(.snap){position:relative;z-index:1}
 @media (max-width:1000px){
  .people .step{min-height:0;justify-content:flex-start;padding:20px 18px 22px;border-radius:20px}
  .people .mono{position:static;width:40px;height:40px;font-size:17px;margin-bottom:16px}
  .people .step .no{font-size:30px}
  .people .step h5{font-size:17px}.people .step p{font-size:14px}
  .proc-box{border-radius:24px;padding:32px 22px}
- .snap{border-radius:22px 22px 0 0}
+ .snap::before{border-radius:22px 22px 0 0}
 }
 @media (max-width:420px){.team-sec .steps.people{grid-template-columns:1fr;gap:12px}.people .step{display:grid;grid-template-columns:40px 1fr;column-gap:14px}.people .mono{margin:0;grid-row:span 5}}
 @supports (overflow:clip){html,body{overflow-x:clip}}
@@ -957,7 +960,10 @@ requestAnimationFrame(frame);
 (function(){
   // stacked panels: natural scroll, each page slides over the previous one (no scroll hijacking)
   var panels=[].slice.call(document.querySelectorAll('.snap')); if(!panels.length)return;
-  function fit(){var vh=innerHeight;panels.forEach(function(p){p.style.top=Math.min(0,vh-p.offsetHeight)+'px';});}
+  var after=[].slice.call(document.querySelectorAll('.snap ~ :not(.snap)'));
+  function fit(){var vh=innerHeight,W=document.documentElement.clientWidth;
+    panels.forEach(function(p){p.style.top=Math.min(0,vh-p.offsetHeight)+'px';});
+    panels.concat(after).forEach(function(p){var r=p.getBoundingClientRect();p.style.setProperty('--bl',(-r.left)+'px');p.style.setProperty('--br',(r.right-W)+'px');});}
   addEventListener('resize',fit); addEventListener('load',fit); fit(); setTimeout(fit,600);
 })();
 </script>
